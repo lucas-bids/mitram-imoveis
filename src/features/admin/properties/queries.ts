@@ -2,8 +2,16 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { CityOption, NeighborhoodOption } from "@/features/admin/properties/components/address/types";
 
-/** Tipo de imóvel no formulário; `olx_property_type` null = sem mapeamento no portal. */
-export type PropertyTypeOption = { id: string; name: string; olx_property_type: string | null };
+/**
+ * Tipo de imóvel no formulário. `olx_property_type` / `imovelweb_type_id` null
+ * = sem mapeamento naquele portal (o imóvel não pode ser publicado).
+ */
+export type PropertyTypeOption = {
+  id: string;
+  name: string;
+  olx_property_type: string | null;
+  imovelweb_type_id: number | null;
+};
 
 export async function getPropertyFormLookups() {
   const supabase = createClient();
@@ -13,7 +21,7 @@ export async function getPropertyFormLookups() {
     { data: neighborhoods },
     { data: features },
   ] = await Promise.all([
-    supabase.from("property_types").select("id, name, olx_property_type").eq("active", true).order("name"),
+    supabase.from("property_types").select("id, name, olx_property_type, imovelweb_type_id").eq("active", true).order("name"),
     supabase.from("cities").select("id, name, state, slug").eq("active", true).order("name"),
     supabase.from("neighborhoods").select("id, city_id, name, slug").eq("active", true).order("name"),
     supabase.from("features").select("id, name, slug").eq("active", true).order("name"),

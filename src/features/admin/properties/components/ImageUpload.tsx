@@ -7,7 +7,7 @@ import { X, GripVertical, Star, ImagePlus } from "lucide-react";
 import Image from "next/image";
 import { AlertMessage } from "@/components/ui/AlertMessage";
 import { buttonClasses } from "@/components/ui/buttonStyles";
-import { FEED_LIMITS } from "@/features/feed/limits";
+import { PUBLISH_LIMITS } from "@/features/feed/limits";
 import { MEDIA_CONSTANTS, uploadMediaToStorage, insertMediaRecord, deleteMediaFromStorage, deleteMediaRecord, updateMediaSortOrder, updateCoverImage } from "@/features/admin/properties/components/media/mutations";
 
 export interface PropertyMedia {
@@ -30,7 +30,7 @@ interface ImageUploadProps {
   deferDbWrites?: boolean;
   /**
    * The property is published, so it must keep the portal's photo minimum:
-   * deleting is blocked once it would drop below `FEED_LIMITS.MIN_IMAGES`.
+   * deleting is blocked once it would drop below `PUBLISH_LIMITS.MIN_IMAGES`.
    */
   lockMinimum?: boolean;
 }
@@ -40,8 +40,8 @@ export default function ImageUpload({ propertyId, initialMedia, onMediaUpdate, d
     [...initialMedia].sort((a, b) => a.sort_order - b.sort_order)
   );
   const [uploading, setUploading] = useState(false);
-  const deleteLocked = lockMinimum && media.length <= FEED_LIMITS.MIN_IMAGES;
-  const deleteLockedMessage = `Imóvel publicado precisa de ao menos ${FEED_LIMITS.MIN_IMAGES} fotos. Envie outra antes de excluir esta.`;
+  const deleteLocked = lockMinimum && media.length <= PUBLISH_LIMITS.MIN_IMAGES;
+  const deleteLockedMessage = `Imóvel publicado precisa de ao menos ${PUBLISH_LIMITS.MIN_IMAGES} fotos. Envie outra antes de excluir esta.`;
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
@@ -159,16 +159,16 @@ export default function ImageUpload({ propertyId, initialMedia, onMediaUpdate, d
       {/* O mínimo de 5 fotos é regra do feed OLX/ZAP/VivaReal. Rascunhos podem
           ter menos; o schema bloqueia a publicação abaixo disso e, num imóvel
           já publicado, a exclusão de fotos trava no mínimo. */}
-      {media.length < FEED_LIMITS.MIN_IMAGES && (
+      {media.length < PUBLISH_LIMITS.MIN_IMAGES && (
         <AlertMessage tone="info">
           {media.length === 0
-            ? `Adicione ao menos ${FEED_LIMITS.MIN_IMAGES} fotos. Sem elas o imóvel pode ser salvo como rascunho, mas não publicado (exigência do OLX, ZAP e VivaReal).`
-            : `Faltam ${FEED_LIMITS.MIN_IMAGES - media.length} foto(s) para o mínimo de ${FEED_LIMITS.MIN_IMAGES} exigido pelo OLX, ZAP e VivaReal. Até lá o imóvel só pode ser salvo como rascunho.`}
+            ? `Adicione ao menos ${PUBLISH_LIMITS.MIN_IMAGES} fotos. Sem elas o imóvel pode ser salvo como rascunho, mas não publicado (exigência do OLX, ZAP, VivaReal e Imovelweb).`
+            : `Faltam ${PUBLISH_LIMITS.MIN_IMAGES - media.length} foto(s) para o mínimo de ${PUBLISH_LIMITS.MIN_IMAGES} exigido pelo OLX, ZAP, VivaReal e Imovelweb. Até lá o imóvel só pode ser salvo como rascunho.`}
         </AlertMessage>
       )}
       {deleteLocked && (
         <p className="text-xs text-gray-500">
-          {`Imóvel publicado: a exclusão de fotos fica bloqueada enquanto houver ${FEED_LIMITS.MIN_IMAGES} ou menos. Para trocar uma foto, envie a nova antes.`}
+          {`Imóvel publicado: a exclusão de fotos fica bloqueada enquanto houver ${PUBLISH_LIMITS.MIN_IMAGES} ou menos. Para trocar uma foto, envie a nova antes.`}
         </p>
       )}
 

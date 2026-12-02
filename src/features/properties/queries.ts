@@ -23,8 +23,11 @@ export const PROPERTY_MEDIA_ALL = `${PROPERTY_MEDIA_EMBED} (*)`;
 export const FEED_RULE_FIELDS = `
   internal_code, title, description, purpose, price, postal_code, state,
   total_area, private_area, bedrooms, bathrooms, youtube_url, virtual_tour_url,
-  property_types (name, olx_property_type, olx_usage_type, cnm_tipo, cnm_finalidade),
-  neighborhoods (name, cities (name, state)),
+  property_types (
+    name, olx_property_type, olx_usage_type, cnm_tipo, cnm_finalidade,
+    imovelweb_type_id, imovelweb_type_name, imovelweb_subtype_id, imovelweb_subtype_name
+  ),
+  neighborhoods (name, imovelweb_location_id, cities (name, state, imovelweb_location_id)),
   ${PROPERTY_MEDIA_EMBED} (public_url, is_cover, sort_order, media_type, alt_text)
 `;
 

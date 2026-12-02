@@ -77,10 +77,12 @@ export default function PropertyForm({ initialData, isEdit = false, lookups }: P
 
   const inferredState = initialData?.state || lookups?.cities.find((city) => city.id === initialData?.city_id)?.state;
   // As regras de publicação dependem de estado fora do formulário (fotos, tipo
-  // OLX). O resolver lê o ref a cada validação, então sempre vê o valor atual.
+  // em cada portal). O resolver lê o ref a cada validação, então sempre vê o
+  // valor atual.
   const schemaContext = useRef<PropertySchemaContext>({
     imageCount: media.length,
     olxTypeById: new Map(types.map((type) => [type.id, type.olx_property_type])),
+    imovelwebTypeById: new Map(types.map((type) => [type.id, type.imovelweb_type_id])),
   });
   schemaContext.current.imageCount = media.length;
 
@@ -240,9 +242,10 @@ export default function PropertyForm({ initialData, isEdit = false, lookups }: P
             <FormField label="Título do anúncio" error={errors.title?.message} className="md:col-span-2">
               <input {...register("title")} placeholder=" " className={fieldClasses(!!errors.title)} />
             </FormField>
-            {/* O código é o <ListingID> do feed OLX/ZAP/VivaReal: renomeá-lo
-                faria o portal excluir e recriar o anúncio, perdendo a idade e
-                o ranking dele. Por isso só é editável na criação — o banco
+            {/* O código é o <ListingID> do feed OLX/ZAP/VivaReal e o
+                <codigoAnuncio> do Imovelweb: renomeá-lo faria os portais
+                excluírem e recriarem o anúncio, perdendo a idade e o ranking
+                dele. Por isso só é editável na criação — o banco
                 recusa a alteração de qualquer forma (trigger
                 enforce_internal_code_immutable). */}
             <FormField
