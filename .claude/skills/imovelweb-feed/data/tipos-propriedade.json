@@ -1,0 +1,196 @@
+{
+  "_fonte": "api-br-sandbox-open.navent.com (API Open BR, endpoints /v1/*)",
+  "_ambiente": "sandbox",
+  "_geradoEm": "2026-12-02",
+  "_gerador": ".claude/skills/imovelweb-feed/scripts/baixar-catalogos.ts",
+  "tipos": [
+    {
+      "id": "1005",
+      "categoria": "Comercial",
+      "idCategoria": "2",
+      "nombre": "Comercial",
+      "subtipos": [
+        {
+          "id": "30",
+          "nombre": "Andar"
+        },
+        {
+          "id": "14",
+          "nombre": "Box/Garagem"
+        },
+        {
+          "id": "17",
+          "nombre": "Casa Comercial"
+        },
+        {
+          "id": "29",
+          "nombre": "Clínica"
+        },
+        {
+          "id": "16",
+          "nombre": "Conjunto Comercial/sala"
+        },
+        {
+          "id": "28",
+          "nombre": "Consultório"
+        },
+        {
+          "id": "20",
+          "nombre": "Galpão/Depósito/Barracão"
+        },
+        {
+          "id": "22",
+          "nombre": "Hotel"
+        },
+        {
+          "id": "25",
+          "nombre": "Indústria"
+        },
+        {
+          "id": "18",
+          "nombre": "Loja de Shopping/Centro Comercial"
+        },
+        {
+          "id": "19",
+          "nombre": "Loja/Salão"
+        },
+        {
+          "id": "23",
+          "nombre": "Motel"
+        },
+        {
+          "id": "31",
+          "nombre": "Ponto Comercial"
+        },
+        {
+          "id": "24",
+          "nombre": "Pousada/Chalé"
+        },
+        {
+          "id": "15",
+          "nombre": "Prédio Inteiro"
+        },
+        {
+          "id": "32",
+          "nombre": "Área Comercial"
+        },
+        {
+          "id": "27",
+          "nombre": "Área Industrial"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "categoria": "Residencial",
+      "idCategoria": "1",
+      "nombre": "Apartamento",
+      "subtipos": [
+        {
+          "id": "26",
+          "nombre": "Cobertura"
+        },
+        {
+          "id": "34",
+          "nombre": "Duplex"
+        },
+        {
+          "id": "4",
+          "nombre": "Flat"
+        },
+        {
+          "id": "38",
+          "nombre": "Garden"
+        },
+        {
+          "id": "2",
+          "nombre": "Kitchenette/Studio"
+        },
+        {
+          "id": "3",
+          "nombre": "Loft"
+        },
+        {
+          "id": "1",
+          "nombre": "Padrão"
+        },
+        {
+          "id": "36",
+          "nombre": "Quarto"
+        },
+        {
+          "id": "35",
+          "nombre": "Triplex"
+        }
+      ]
+    },
+    {
+      "id": "1",
+      "categoria": "Residencial",
+      "idCategoria": "1",
+      "nombre": "Casa",
+      "subtipos": [
+        {
+          "id": "6",
+          "nombre": "Casa de Condomínio"
+        },
+        {
+          "id": "7",
+          "nombre": "Casa de Vila"
+        },
+        {
+          "id": "5",
+          "nombre": "Padrão"
+        },
+        {
+          "id": "37",
+          "nombre": "Quarto"
+        },
+        {
+          "id": "33",
+          "nombre": "Sobrado"
+        }
+      ]
+    },
+    {
+      "id": "1004",
+      "categoria": "Residencial",
+      "idCategoria": "1",
+      "nombre": "Rurais",
+      "subtipos": [
+        {
+          "id": "10",
+          "nombre": "Chácara"
+        },
+        {
+          "id": "12",
+          "nombre": "Fazenda"
+        },
+        {
+          "id": "13",
+          "nombre": "Haras"
+        },
+        {
+          "id": "11",
+          "nombre": "Sítio"
+        }
+      ]
+    },
+    {
+      "id": "1003",
+      "categoria": "Residencial",
+      "idCategoria": "1",
+      "nombre": "Terreno",
+      "subtipos": [
+        {
+          "id": "9",
+          "nombre": "Loteamento/Condomínio"
+        },
+        {
+          "id": "8",
+          "nombre": "Terreno Padrão"
+        }
+      ]
+    }
+  ]
+}

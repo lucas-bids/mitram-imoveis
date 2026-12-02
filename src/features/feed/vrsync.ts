@@ -11,6 +11,7 @@ import {
   virtualTourUrlIssue,
   youtubeUrlIssue,
 } from "./rules";
+import { cdata, countInt, escapeXml } from "./xml";
 import type { FeedBuildResult, FeedExclusion, FeedMedia, FeedProperty } from "./types";
 
 /**
@@ -30,30 +31,6 @@ import type { FeedBuildResult, FeedExclusion, FeedMedia, FeedProperty } from "./
  */
 
 const STATE_NAMES = new Map<string, string>(BRAZILIAN_STATES.map(([uf, name]) => [uf, name]));
-
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-/**
- * Envolve em CDATA. `]]>` dentro do conteúdo encerraria a seção no meio — a
- * saída padrão é quebrar em duas seções, que é o jeito correto de escapar isso.
- */
-function cdata(value: string): string {
-  return `<![CDATA[${value.replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
-}
-
-/** Inteiro >= 0, ou null. Para contagens, onde `0` é uma resposta válida. */
-function countInt(value: number | null | undefined): number | null {
-  if (value === null || value === undefined) return null;
-  const rounded = Math.round(value);
-  return Number.isFinite(rounded) && rounded >= 0 ? rounded : null;
-}
 
 function tag(name: string, value: string | number | null, attrs = ""): string {
   if (value === null || value === "") return "";

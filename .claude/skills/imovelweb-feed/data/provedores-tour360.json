@@ -1,0 +1,653 @@
+{
+  "_fonte": "api-br-sandbox-open.navent.com (API Open BR, endpoints /v1/*)",
+  "_ambiente": "sandbox",
+  "_geradoEm": "2026-12-02",
+  "_gerador": ".claude/skills/imovelweb-feed/scripts/baixar-catalogos.ts",
+  "provedores": [
+    {
+      "id": 12,
+      "nombre": "Matterport",
+      "url": "my.matterport.com/show/?m="
+    },
+    {
+      "id": 13,
+      "nombre": "Kuula",
+      "url": "kuula.co/share/"
+    },
+    {
+      "id": 14,
+      "nombre": "Cupix",
+      "url": "players.cupix.com/"
+    },
+    {
+      "id": 15,
+      "nombre": "Insidemaps",
+      "url": "insidemaps.com/app/walkthrough/embedded/?projectId="
+    },
+    {
+      "id": 16,
+      "nombre": "Transported",
+      "url": "transported.co/t/"
+    },
+    {
+      "id": 17,
+      "nombre": "Floorfy",
+      "url": "floorfy.com/tour/"
+    },
+    {
+      "id": 18,
+      "nombre": "3dVista",
+      "url": "storage.net-fs.com/hosting/"
+    },
+    {
+      "id": 19,
+      "nombre": "HouseViewer",
+      "url": "ws.hvr360.net/"
+    },
+    {
+      "id": 20,
+      "nombre": "EyeSpy360",
+      "url": "eyespy360.vr-360-tour.com/e/"
+    },
+    {
+      "id": 21,
+      "nombre": "VirtualiTour",
+      "url": "virtualitour.es/tours/"
+    },
+    {
+      "id": 22,
+      "nombre": "360 Magic Tour",
+      "url": "www.360magictour.com/projects/"
+    },
+    {
+      "id": 23,
+      "nombre": "Roundme",
+      "url": "roundme.com/"
+    },
+    {
+      "id": 24,
+      "nombre": "Visita 360",
+      "url": "visita360.de/"
+    },
+    {
+      "id": 25,
+      "nombre": "3dprop",
+      "url": "3dprop.com.ar/"
+    },
+    {
+      "id": 26,
+      "nombre": "banibconecta",
+      "url": "banibconecta.com/site/tour/"
+    },
+    {
+      "id": 27,
+      "nombre": "Visita 360 Short",
+      "url": "visita360.com.ar/"
+    },
+    {
+      "id": 28,
+      "nombre": "www.Roundme",
+      "url": "www.roundme.com/"
+    },
+    {
+      "id": 29,
+      "nombre": "www.Insidemaps",
+      "url": "www.insidemaps.com/app/walkthrough/embedded/?projectId=/"
+    },
+    {
+      "id": 30,
+      "nombre": "www.Transported",
+      "url": "www.transported.co/t/"
+    },
+    {
+      "id": 31,
+      "nombre": "www.EyeSpy360",
+      "url": "www.eyespy360.vr-360-tour.com/e/"
+    },
+    {
+      "id": 32,
+      "nombre": "www.3dprop",
+      "url": "www.3dprop.com.ar/"
+    },
+    {
+      "id": 33,
+      "nombre": "www.banibconecta",
+      "url": "www.banibconecta.com/site/tour/"
+    },
+    {
+      "id": 34,
+      "nombre": "www.Visita 360 Short",
+      "url": "www.visita360.com.ar/"
+    },
+    {
+      "id": 35,
+      "nombre": "Spinattic",
+      "url": "www.spinattic.com/"
+    },
+    {
+      "id": 36,
+      "nombre": "Istaging",
+      "url": "livetour.istaging.com/"
+    },
+    {
+      "id": 37,
+      "nombre": "Spot 360",
+      "url": "www.spot360.com.ar/"
+    },
+    {
+      "id": 38,
+      "nombre": "Recorrido 360",
+      "url": "www.recorrido360.com.ar/"
+    },
+    {
+      "id": 39,
+      "nombre": "Meupasseiovirtual",
+      "url": "tour.meupasseiovirtual.com/"
+    },
+    {
+      "id": 40,
+      "nombre": "Iteleport",
+      "url": "www.iteleport.com.br/"
+    },
+    {
+      "id": 41,
+      "nombre": "VR 360",
+      "url": "vr360.com.br/"
+    },
+    {
+      "id": 42,
+      "nombre": "VR 360 www",
+      "url": "www.vr360.com.br/"
+    },
+    {
+      "id": 43,
+      "nombre": "360 Magic Tour 2",
+      "url": "america.360magictour.com/projects/"
+    },
+    {
+      "id": 44,
+      "nombre": "360 Magic Tour 2 www",
+      "url": "www.america.360magictour.com/projects/"
+    },
+    {
+      "id": 45,
+      "nombre": "Achei360",
+      "url": "achei360.com.br"
+    },
+    {
+      "id": 46,
+      "nombre": "Imovelvirtual360",
+      "url": "imovelvirtual360.com.br/"
+    },
+    {
+      "id": 47,
+      "nombre": "Infoideias",
+      "url": "midas360.imb.br/"
+    },
+    {
+      "id": 48,
+      "nombre": "theasys",
+      "url": "theasys.io/viewer/"
+    },
+    {
+      "id": 49,
+      "nombre": "theasys www",
+      "url": "www.theasys.io/viewer/"
+    },
+    {
+      "id": 50,
+      "nombre": "theasys short url",
+      "url": "ths.li/"
+    },
+    {
+      "id": 51,
+      "nombre": "theasys short url www",
+      "url": "www.ths.li/"
+    },
+    {
+      "id": 52,
+      "nombre": "ceu 360",
+      "url": "tour.ceu360.com.br/"
+    },
+    {
+      "id": 53,
+      "nombre": "villa 360",
+      "url": "villa360.com.br/"
+    },
+    {
+      "id": 54,
+      "nombre": "www.3dexplora",
+      "url": "www.3dexplora.com.br/"
+    },
+    {
+      "id": 55,
+      "nombre": "3dexplora",
+      "url": "3dexplora.com.br/"
+    },
+    {
+      "id": 56,
+      "nombre": "www.sferica.com.br",
+      "url": "www.sferica.com.br/"
+    },
+    {
+      "id": 57,
+      "nombre": "gyro.com.br",
+      "url": "gyro.com.br/"
+    },
+    {
+      "id": 58,
+      "nombre": "www.conartes.com.br",
+      "url": "www.conartes.com.br/"
+    },
+    {
+      "id": 59,
+      "nombre": "conartes.com.br",
+      "url": "conartes.com.br/"
+    },
+    {
+      "id": 60,
+      "nombre": "mpembed.com",
+      "url": "mpembed.com/"
+    },
+    {
+      "id": 61,
+      "nombre": "www.mpembed.com",
+      "url": "www.mpembed.com/"
+    },
+    {
+      "id": 62,
+      "nombre": "tegraincorporadora.com.br/assets/tour360",
+      "url": "tegraincorporadora.com.br/assets/tour360/"
+    },
+    {
+      "id": 63,
+      "nombre": "www.tegraincorporadora.com.br/assets/tour360",
+      "url": "www.tegraincorporadora.com.br/assets/tour360/"
+    },
+    {
+      "id": 64,
+      "nombre": "app.lapentor.com",
+      "url": "app.lapentor.com/"
+    },
+    {
+      "id": 65,
+      "nombre": "gafisa.com.br",
+      "url": "gafisa.com.br/"
+    },
+    {
+      "id": 66,
+      "nombre": "www.gafisa.com.br",
+      "url": "www.gafisa.com.br/"
+    },
+    {
+      "id": 67,
+      "nombre": "ammax.com.br",
+      "url": "ammax.com.br/"
+    },
+    {
+      "id": 68,
+      "nombre": "www.ammax.com.br",
+      "url": "www.ammax.com.br/"
+    },
+    {
+      "id": 69,
+      "nombre": "tourmkr.com",
+      "url": "tourmkr.com/"
+    },
+    {
+      "id": 70,
+      "nombre": "www.tourmkr.com",
+      "url": "www.tourmkr.com/"
+    },
+    {
+      "id": 71,
+      "nombre": "npossibilidades.com.br",
+      "url": "npossibilidades.com.br/"
+    },
+    {
+      "id": 72,
+      "nombre": "www.npossibilidades.com.br",
+      "url": "www.npossibilidades.com.br/"
+    },
+    {
+      "id": 73,
+      "nombre": "remconstrutora.com.br",
+      "url": "remconstrutora.com.br/tourvirtual/"
+    },
+    {
+      "id": 74,
+      "nombre": "www.remconstrutora.com.br",
+      "url": "www.remconstrutora.com.br/tourvirtual/"
+    },
+    {
+      "id": 75,
+      "nombre": "tpot360.ml",
+      "url": "tpot360.ml/"
+    },
+    {
+      "id": 76,
+      "nombre": "www.tpot360.ml",
+      "url": "www.tpot360.ml/"
+    },
+    {
+      "id": 77,
+      "nombre": "mac.com.br",
+      "url": "mac.com.br/"
+    },
+    {
+      "id": 78,
+      "nombre": "www.mac.com.br",
+      "url": "www.mac.com.br/"
+    },
+    {
+      "id": 79,
+      "nombre": "meutour360",
+      "url": "meutour360.com/"
+    },
+    {
+      "id": 80,
+      "nombre": "www.meutour360",
+      "url": "www.meutour360.com/"
+    },
+    {
+      "id": 81,
+      "nombre": "smartconect360",
+      "url": "my.smartconect360.com.br/"
+    },
+    {
+      "id": 82,
+      "nombre": "3doficina",
+      "url": "3doficina.com.br/"
+    },
+    {
+      "id": 83,
+      "nombre": "3doficina",
+      "url": "www.3doficina.com.br/"
+    },
+    {
+      "id": 84,
+      "nombre": "lopeshome",
+      "url": "lopeshome-sede.s3-sa-east-1.amazonaws.com/"
+    },
+    {
+      "id": 85,
+      "nombre": "lopeshome",
+      "url": "www.lopeshome-sede.s3-sa-east-1.amazonaws.com/"
+    },
+    {
+      "id": 86,
+      "nombre": "somattos",
+      "url": "tour.somattos.com.br"
+    },
+    {
+      "id": 87,
+      "nombre": "meupasseiovirtual",
+      "url": "meupasseiovirtual.com/"
+    },
+    {
+      "id": 88,
+      "nombre": "meupasseiovirtual",
+      "url": "www.meupasseiovirtual.com/"
+    },
+    {
+      "id": 89,
+      "nombre": "consthruir",
+      "url": "consthruir.com.br/"
+    },
+    {
+      "id": 90,
+      "nombre": "consthruir",
+      "url": "www.consthruir.com.br/"
+    },
+    {
+      "id": 91,
+      "nombre": "lapentor",
+      "url": "app.lapentor.com/"
+    },
+    {
+      "id": 92,
+      "nombre": "lapentor",
+      "url": "www.app.lapentor.com/"
+    },
+    {
+      "id": 100,
+      "nombre": "tourvirtual360",
+      "url": "tourvirtual360.com.br/"
+    },
+    {
+      "id": 101,
+      "nombre": "tourvirtual360",
+      "url": "www.tourvirtual360.com.br/"
+    },
+    {
+      "id": 102,
+      "nombre": "vlook",
+      "url": "vlook.com.br/"
+    },
+    {
+      "id": 103,
+      "nombre": "vlook",
+      "url": "www.vlook.com.br/"
+    },
+    {
+      "id": 104,
+      "nombre": "ricohtours",
+      "url": "view.ricohtours.com/"
+    },
+    {
+      "id": 105,
+      "nombre": "ricohtours",
+      "url": "www.view.ricohtours.com/"
+    },
+    {
+      "id": 106,
+      "nombre": "lopeshome",
+      "url": "www.lopeshome-sede"
+    },
+    {
+      "id": 107,
+      "nombre": "lopeshome",
+      "url": "lopeshome-sede"
+    },
+    {
+      "id": 108,
+      "nombre": "setin",
+      "url": "setin.com.br/"
+    },
+    {
+      "id": 109,
+      "nombre": "setin",
+      "url": "www.setin.com.br/"
+    },
+    {
+      "id": 110,
+      "nombre": "invexo",
+      "url": "invexo.com.br/"
+    },
+    {
+      "id": 111,
+      "nombre": "invexo",
+      "url": "www.invexo.com.br/"
+    },
+    {
+      "id": 112,
+      "nombre": "klapty",
+      "url": "klapty.com/"
+    },
+    {
+      "id": 113,
+      "nombre": "klapty",
+      "url": "www.klapty.com/"
+    },
+    {
+      "id": 114,
+      "nombre": "brasil360graus",
+      "url": "brasil360graus.com.br/"
+    },
+    {
+      "id": 115,
+      "nombre": "brasil360graus",
+      "url": "www.brasil360graus.com.br/"
+    },
+    {
+      "id": 116,
+      "nombre": "estudioonzeonze",
+      "url": "estudioonzeonze.com.br/"
+    },
+    {
+      "id": 117,
+      "nombre": "estudioonzeonze",
+      "url": "www.estudioonzeonze.com.br/"
+    },
+    {
+      "id": 118,
+      "nombre": "tourbrasil360",
+      "url": "tourbrasil360.com/"
+    },
+    {
+      "id": 119,
+      "nombre": "tourbrasil360",
+      "url": "www.tourbrasil360.com/"
+    },
+    {
+      "id": 120,
+      "nombre": "estudioonzeonze",
+      "url": "estudioonzeonze.com.br/"
+    },
+    {
+      "id": 121,
+      "nombre": "estudioonzeonze",
+      "url": "www.estudioonzeonze.com.br/"
+    },
+    {
+      "id": 122,
+      "nombre": "tourbrasil360",
+      "url": "tourbrasil360.com/"
+    },
+    {
+      "id": 123,
+      "nombre": "tourbrasil360",
+      "url": "www.tourbrasil360.com/"
+    },
+    {
+      "id": 124,
+      "nombre": "imersao",
+      "url": "imersao.online/"
+    },
+    {
+      "id": 125,
+      "nombre": "imersao",
+      "url": "www.imersao.online/"
+    },
+    {
+      "id": 126,
+      "nombre": "tierup",
+      "url": "tierup.com.br/"
+    },
+    {
+      "id": 127,
+      "nombre": "tierup",
+      "url": "www.tierup.com.br/"
+    },
+    {
+      "id": 128,
+      "nombre": "casasfloripa",
+      "url": "casasfloripa.com/"
+    },
+    {
+      "id": 129,
+      "nombre": "casasfloripa",
+      "url": "www.casasfloripa.com/"
+    },
+    {
+      "id": 130,
+      "nombre": "imoveislazarotto",
+      "url": "tour360.imoveislazarotto.com.br/"
+    },
+    {
+      "id": 134,
+      "nombre": "sparcvr",
+      "url": "sparcvr.azurewebsites.net/"
+    },
+    {
+      "id": 135,
+      "nombre": "my360",
+      "url": "my360.com.br/"
+    },
+    {
+      "id": 136,
+      "nombre": "my360",
+      "url": "www.my360.com.br/"
+    },
+    {
+      "id": 137,
+      "nombre": "boulevardsudoeste",
+      "url": "www.boulevardsudoeste.com/"
+    },
+    {
+      "id": 138,
+      "nombre": "visithouse",
+      "url": "boulevardsudoeste.com/"
+    },
+    {
+      "id": 139,
+      "nombre": "mirandaimagem",
+      "url": "www.mirandaimagem.com.br/"
+    },
+    {
+      "id": 140,
+      "nombre": "mirandaimagem",
+      "url": "mirandaimagem.com.br/"
+    },
+    {
+      "id": 141,
+      "nombre": "bosqueperdizes",
+      "url": "bosqueperdizes.com.br/"
+    },
+    {
+      "id": 142,
+      "nombre": "bosqueperdizes",
+      "url": "www.bosqueperdizes.com.br/"
+    },
+    {
+      "id": 143,
+      "nombre": "skyline",
+      "url": "skylineip.s3.sa-east-1.amazonaws.com/"
+    },
+    {
+      "id": 144,
+      "nombre": "remconstructora",
+      "url": "remconstrutora.com.br/tourvirtual/"
+    },
+    {
+      "id": 145,
+      "nombre": "remconstructora",
+      "url": "www.remconstrutora.com.br/tourvirtual/"
+    },
+    {
+      "id": 146,
+      "nombre": "ultratour",
+      "url": "tour.ultratour.com.br/"
+    },
+    {
+      "id": 147,
+      "nombre": "cloudpano",
+      "url": "app.cloudpano.com/"
+    },
+    {
+      "id": 148,
+      "nombre": "decengenharia",
+      "url": "decengenharia.com.br/"
+    },
+    {
+      "id": 149,
+      "nombre": "meupasseiovirtual360",
+      "url": "tour360.meupasseiovirtual.com/"
+    },
+    {
+      "id": 150,
+      "nombre": "superetecnologia",
+      "url": "tour360.superetecnologia.com.br/"
+    }
+  ]
+}
