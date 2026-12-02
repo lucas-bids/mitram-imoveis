@@ -23,5 +23,6 @@
 \i supabase/migrations/20261001000000_drop_olx_enabled.sql
 \i supabase/migrations/20261116000000_user_roles.sql
 \i supabase/migrations/20261117000000_admin_managed_passwords.sql
-\i supabase/migrations/20261202000000_imovelweb_feed_fields.sql
+\i supabase/migrations/20261202000000_chaves_na_mao_feed_fields.sql
+\i supabase/migrations/20261202000001_imovelweb_feed_fields.sql
 \i supabase/seed.sql

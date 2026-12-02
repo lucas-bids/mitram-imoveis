@@ -1,4 +1,4 @@
-/** Helpers de XML compartilhados pelos geradores de feed (VrSync e OpenNavent). */
+/** Utilitários de XML compartilhados pelos geradores de feed (VrSync, Chaves na Mão e OpenNavent). */
 
 export function escapeXml(value: string): string {
   return value
@@ -15,6 +15,13 @@ export function escapeXml(value: string): string {
  */
 export function cdata(value: string): string {
   return `<![CDATA[${value.replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
+}
+
+/** Inteiro >= 0, ou null. Para contagens, onde `0` é uma resposta válida. */
+export function countInt(value: number | null | undefined): number | null {
+  if (value === null || value === undefined) return null;
+  const rounded = Math.round(value);
+  return Number.isFinite(rounded) && rounded >= 0 ? rounded : null;
 }
 
 /** Elemento simples; valor nulo ou vazio não gera nada. O valor já vem escapado. */

@@ -11,7 +11,7 @@ import {
   virtualTourUrlIssue,
   youtubeUrlIssue,
 } from "./rules";
-import { cdata, escapeXml, tag } from "./xml";
+import { cdata, countInt, escapeXml, tag } from "./xml";
 import type { FeedBuildResult, FeedExclusion, FeedMedia, FeedProperty } from "./types";
 
 /**
@@ -31,13 +31,6 @@ import type { FeedBuildResult, FeedExclusion, FeedMedia, FeedProperty } from "./
  */
 
 const STATE_NAMES = new Map<string, string>(BRAZILIAN_STATES.map(([uf, name]) => [uf, name]));
-
-/** Inteiro >= 0, ou null. Para contagens, onde `0` é uma resposta válida. */
-function countInt(value: number | null | undefined): number | null {
-  if (value === null || value === undefined) return null;
-  const rounded = Math.round(value);
-  return Number.isFinite(rounded) && rounded >= 0 ? rounded : null;
-}
 
 function locationBlock(property: FeedProperty): string {
   const city = property.neighborhoods?.cities;

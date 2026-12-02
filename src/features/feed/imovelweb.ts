@@ -21,7 +21,7 @@ import type { FeedBuildResult, FeedExclusion, FeedMedia, FeedProperty } from "./
  * `imovelweb-feed`; onde as fontes divergem, vale a mais restritiva):
  * - O arquivo é um snapshot: anúncio ausente sai do ar no portal.
  * - Tipo, características e localidade vão como IDs dos catálogos do
- *   Imovelweb, mapeados no banco (migration 20261202000000).
+ *   Imovelweb, mapeados no banco (migration 20261202000001).
  * - Condomínio e IPTU são características (`CFT6`, `CFT400`), não preços.
  * - `preco`, `multimidia`, `planta`, `video` e `tour360` são `xs:sequence`: a
  *   ordem dos filhos é obrigatória. Este arquivo emite sempre na ordem do

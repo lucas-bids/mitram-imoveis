@@ -54,6 +54,9 @@ export type FeedProperty = {
     imovelweb_type_name: string | null;
     imovelweb_subtype_id: number | null;
     imovelweb_subtype_name: string | null;
+    /** `tipo` do Chaves na Mão; null = tipo sem mapeamento naquele portal. */
+    cnm_tipo: string | null;
+    cnm_finalidade: "RE" | "CO" | null;
   } | null;
   neighborhoods: {
     name: string;
@@ -62,11 +65,15 @@ export type FeedProperty = {
   } | null;
   property_media: FeedMedia[] | null;
   property_features: { features: FeedFeature | null }[] | null;
+  /** ISO, de `properties.updated_at`. Vira `<data_atualizacao>` no Chaves na Mão. */
+  updated_at: string;
 };
 
 /** Uma característica e seus códigos nos portais. */
 export type FeedFeature = {
   olx_code: string | null;
+  cnm_area_comum: string | null;
+  cnm_area_privativa: string | null;
   /** O catálogo do Imovelweb é por idTipo: um código por tipo em que existe. */
   feature_imovelweb_codes: { imovelweb_type_id: number; characteristic_id: string }[] | null;
 };
