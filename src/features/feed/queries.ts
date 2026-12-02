@@ -29,8 +29,9 @@ export async function getFeedProperties(): Promise<FeedProperty[]> {
       id, slug, condominium_fee, iptu, iptu_period, street, number,
       complement, latitude, longitude, display_address, suites,
       parking_spaces, floor, building_floors, year_built, furnished,
+      updated_at,
       ${FEED_RULE_FIELDS},
-      property_features (features (olx_code))
+      property_features (features (olx_code, cnm_area_comum, cnm_area_privativa))
     `)
     .eq("status", "published")
     .order("updated_at", { ascending: false })

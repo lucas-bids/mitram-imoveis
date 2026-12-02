@@ -438,6 +438,26 @@ CREATE TRIGGER enforce_internal_code_immutable
   EXECUTE FUNCTION public.prevent_internal_code_change();
 
 -- ===========================================================================
+-- Campos do feed Chaves na Mão
+-- Espelho de supabase/migrations/20261202000000_chaves_na_mao_feed_fields.sql
+-- (só as colunas: os valores vêm direto nos INSERTs do seed, mais abaixo).
+-- ===========================================================================
+
+ALTER TABLE property_types
+  ADD COLUMN IF NOT EXISTS cnm_tipo text,
+  ADD COLUMN IF NOT EXISTS cnm_finalidade text;
+
+ALTER TABLE property_types
+  DROP CONSTRAINT IF EXISTS property_types_cnm_finalidade_check;
+ALTER TABLE property_types
+  ADD CONSTRAINT property_types_cnm_finalidade_check
+  CHECK (cnm_finalidade IS NULL OR cnm_finalidade IN ('RE', 'CO'));
+
+ALTER TABLE features
+  ADD COLUMN IF NOT EXISTS cnm_area_comum text,
+  ADD COLUMN IF NOT EXISTS cnm_area_privativa text;
+
+-- ===========================================================================
 -- Papéis admin/editor, desativação e auditoria de usuários
 -- Espelho de supabase/migrations/20261116000000_user_roles.sql. Substitui as
 -- policies "Admins can manage ..." acima por "Staff can manage ..." (is_staff)
@@ -915,14 +935,16 @@ $$;
 
 -- Property Types
 -- olx_property_type/olx_usage_type mapeiam para os enums fechados do VrSync.
--- Tipo sem mapeamento não entra no feed (ver migration 20260922000000).
-INSERT INTO property_types (id, name, slug, sort_order, olx_property_type, olx_usage_type) VALUES
-('11111111-1111-1111-1111-111111111111', 'Casa', 'casa', 1, 'Residential / Home', 'Residential'),
-('22222222-2222-2222-2222-222222222222', 'Apartamento', 'apartamento', 2, 'Residential / Apartment', 'Residential'),
-('33333333-3333-3333-3333-333333333333', 'Sobrado', 'sobrado', 3, 'Residential / Sobrado', 'Residential'),
-('44444444-4444-4444-4444-444444444444', 'Terreno', 'terreno', 4, 'Residential / Land Lot', 'Residential'),
-('55555555-5555-5555-5555-555555555555', 'Chácara', 'chacara', 5, 'Residential / Farm Ranch', 'Residential'),
-('66666666-6666-6666-6666-666666666666', 'Casa em condomínio', 'casa-em-condominio', 6, 'Residential / Condo', 'Residential')
+-- cnm_tipo/cnm_finalidade mapeiam para as listas fechadas do Chaves na Mão.
+-- Tipo sem mapeamento não entra no feed (ver migrations 20260922000000 e
+-- 20261202000000).
+INSERT INTO property_types (id, name, slug, sort_order, olx_property_type, olx_usage_type, cnm_tipo, cnm_finalidade) VALUES
+('11111111-1111-1111-1111-111111111111', 'Casa', 'casa', 1, 'Residential / Home', 'Residential', 'Casa / Sobrado', 'RE'),
+('22222222-2222-2222-2222-222222222222', 'Apartamento', 'apartamento', 2, 'Residential / Apartment', 'Residential', 'Apartamento', 'RE'),
+('33333333-3333-3333-3333-333333333333', 'Sobrado', 'sobrado', 3, 'Residential / Sobrado', 'Residential', 'Casa / Sobrado', 'RE'),
+('44444444-4444-4444-4444-444444444444', 'Terreno', 'terreno', 4, 'Residential / Land Lot', 'Residential', 'Terreno / Lote', 'RE'),
+('55555555-5555-5555-5555-555555555555', 'Chácara', 'chacara', 5, 'Residential / Farm Ranch', 'Residential', 'Sítio / Chácara', 'RE'),
+('66666666-6666-6666-6666-666666666666', 'Casa em condomínio', 'casa-em-condominio', 6, 'Residential / Condo', 'Residential', 'Casa / Sobrado em Condomínio', 'RE')
 ON CONFLICT (slug) DO NOTHING;
 
 -- Cities
@@ -943,13 +965,15 @@ ON CONFLICT (city_id, slug) DO NOTHING;
 -- Features
 -- olx_code mapeia para a lista fechada de Features do VrSync. Característica
 -- sem código é apenas omitida do anúncio, não invalida o imóvel.
-INSERT INTO features (id, name, slug, olx_code) VALUES
-('cccc1111-cccc-1111-cccc-1111cccc1111', 'Churrasqueira', 'churrasqueira', 'BBQ'),
-('cccc2222-cccc-2222-cccc-2222cccc2222', 'Piscina', 'piscina', 'Pool'),
-('cccc3333-cccc-3333-cccc-3333cccc3333', 'Elevador', 'elevador', 'Elevator'),
-('cccc4444-cccc-4444-cccc-4444cccc4444', 'Sacada', 'sacada', 'Balcony'),
-('cccc5555-cccc-5555-cccc-5555cccc5555', 'Área de serviço', 'area-de-servico', 'Laundry'),
-('cccc6666-cccc-6666-cccc-6666cccc6666', 'Portaria 24h', 'portaria-24h', 'Concierge 24h')
+-- cnm_area_comum/cnm_area_privativa são os nomes exatos das listas oficiais
+-- do Chaves na Mão; NULL nas duas = omitida daquele feed.
+INSERT INTO features (id, name, slug, olx_code, cnm_area_comum, cnm_area_privativa) VALUES
+('cccc1111-cccc-1111-cccc-1111cccc1111', 'Churrasqueira', 'churrasqueira', 'BBQ', 'Churrasqueira coletiva', 'Churrasqueira'),
+('cccc2222-cccc-2222-cccc-2222cccc2222', 'Piscina', 'piscina', 'Pool', 'Piscina', 'Piscina'),
+('cccc3333-cccc-3333-cccc-3333cccc3333', 'Elevador', 'elevador', 'Elevator', 'Elevador(es)', NULL),
+('cccc4444-cccc-4444-cccc-4444cccc4444', 'Sacada', 'sacada', 'Balcony', NULL, 'Sacada'),
+('cccc5555-cccc-5555-cccc-5555cccc5555', 'Área de serviço', 'area-de-servico', 'Laundry', NULL, 'Área de serviço'),
+('cccc6666-cccc-6666-cccc-6666cccc6666', 'Portaria 24h', 'portaria-24h', 'Concierge 24h', 'Portaria 24h', NULL)
 ON CONFLICT (slug) DO NOTHING;
 
 -- Properties

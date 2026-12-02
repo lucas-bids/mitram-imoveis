@@ -49,13 +49,26 @@ export type FeedProperty = {
     name: string;
     olx_property_type: string | null;
     olx_usage_type: string | null;
+    /** `tipo` do Chaves na Mão; null = tipo sem mapeamento naquele portal. */
+    cnm_tipo: string | null;
+    cnm_finalidade: "RE" | "CO" | null;
   } | null;
   neighborhoods: {
     name: string;
     cities: { name: string; state: string } | null;
   } | null;
   property_media: FeedMedia[] | null;
-  property_features: { features: { olx_code: string | null } | null }[] | null;
+  property_features:
+    | {
+        features: {
+          olx_code: string | null;
+          cnm_area_comum: string | null;
+          cnm_area_privativa: string | null;
+        } | null;
+      }[]
+    | null;
+  /** ISO, de `properties.updated_at`. Vira `<data_atualizacao>` no Chaves na Mão. */
+  updated_at: string;
 };
 
 /**

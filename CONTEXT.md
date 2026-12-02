@@ -9,7 +9,7 @@ lists.
 - `src/app/` — routes only (pages, layouts, route handlers). Thin; delegates
   to `src/features/`.
 - `src/features/` — domain modules (`properties`, `search`, `admin/properties`,
-  `contact`, `home`, `feed`). Each exposes only the modules it needs —
+  `contact`, `home`, `feed` — OLX/ZAP and Chaves na Mão XML). Each exposes only the modules it needs —
   `queries.ts`, `actions.ts`, `schema.ts`, `types.ts` where appropriate, **not
   uniformly**. `search` is `filters.ts` + filter UI components; `home` is just
   `content.ts` + components. `admin/components/` holds shared admin chrome.
@@ -32,7 +32,7 @@ lists.
 | Contact / lead forms | `agent_docs/contact.md` (+ `security-reviewer` agent) |
 | UI, Tailwind, responsive layout, accessibility | `agent_docs/styling.md` (+ `ui-reviewer` agent) |
 | OLX / ZAP / VivaReal feed | `agent_docs/feed.md`, then the `olx-zap-feed` skill for portal rules |
-| Chaves na Mão feed (not built yet) | the `chaves-na-mao-feed` skill for portal rules; `agent_docs/feed.md` for the existing feed code to mirror |
+| Chaves na Mão feed | `agent_docs/feed.md` → "Chaves na Mão", then the `chaves-na-mao-feed` skill for portal rules |
 | SEO, sitemap, error logging | no doc — `src/app/sitemap.ts`, `robots.ts`, `src/components/seo/`, `src/lib/jsonLd.ts`, `src/app/api/log-error/` |
 | Local setup, deployment | `README.md`, `supabase/README.md` |
 
