@@ -8,6 +8,7 @@ WITH expected_tables AS (
     'cities',
     'neighborhoods',
     'features',
+    'feature_imovelweb_codes',
     'properties',
     'property_features',
     'property_media',

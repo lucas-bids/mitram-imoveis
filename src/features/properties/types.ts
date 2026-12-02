@@ -90,7 +90,7 @@ export type PropertyDetail = {
   property_features: { features: { name: string } }[] | null;
 };
 
-/** Linha da listagem do painel; carrega o recorte das regras do portal para sinalizar "Fora do OLX". */
+/** Linha da listagem do painel; carrega o recorte das regras dos portais para sinalizar "Fora do OLX" / "Fora do Imovelweb". */
 export type AdminPropertyListItem = FeedRuleProperty & {
   id: string;
   slug: string;

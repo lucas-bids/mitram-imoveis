@@ -4,7 +4,7 @@ import { formatPrice, purposeLabel, statusLabel, locationLabel } from "@/feature
 import { AdminPropertyListItem } from "@/features/properties/types";
 import { getAdminProperties } from "@/features/properties/queries";
 import { movePropertyToTrash } from "@/features/admin/properties/actions";
-import { feedExclusionReason, ruleInputFromProperty } from "@/features/feed/rules";
+import { type PortalExclusions, portalExclusions, ruleInputFromProperty } from "@/features/feed/rules";
 
 import { AdminPageHeader } from "@/features/admin/components/AdminPageHeader";
 import { AdminTable } from "@/features/admin/components/AdminTable";
@@ -29,11 +29,12 @@ export default async function AdminDashboard() {
     }
   };
 
-  // Todo imóvel publicado vai para o feed; este é o motivo pelo qual o feed o
-  // descartaria, se houver. Imóveis publicados antes das regras entrarem no
-  // formulário continuam como estão até a próxima edição.
-  const portalExclusion = (prop: AdminPropertyListItem) =>
-    prop.status === "published" ? feedExclusionReason(ruleInputFromProperty(prop)) : null;
+  // Todo imóvel publicado vai para os feeds; estes são os motivos pelos quais
+  // cada portal o descartaria, se houver. Imóveis publicados antes das regras
+  // entrarem no formulário continuam como estão até a próxima edição.
+  const NO_EXCLUSION: PortalExclusions = { olx: null, imovelweb: null };
+  const portalExclusion = (prop: AdminPropertyListItem): PortalExclusions =>
+    prop.status === "published" ? portalExclusions(ruleInputFromProperty(prop)) : NO_EXCLUSION;
 
   return (
     <div>
@@ -60,10 +61,16 @@ export default async function AdminDashboard() {
                   <div className="flex flex-col gap-1 items-start">
                     {getStatusBadge(prop.status)}
                     {prop.featured && <Badge tone="gold">Destaque</Badge>}
-                    {exclusion && (
+                    {exclusion.olx && (
                       <>
                         <Badge tone="red">Fora do OLX</Badge>
-                        <span className="max-w-[14rem] text-xs text-mitram-error">{exclusion}</span>
+                        <span className="max-w-[14rem] text-xs text-mitram-error">{exclusion.olx}</span>
+                      </>
+                    )}
+                    {exclusion.imovelweb && (
+                      <>
+                        <Badge tone="red">Fora do Imovelweb</Badge>
+                        <span className="max-w-[14rem] text-xs text-mitram-error">{exclusion.imovelweb}</span>
                       </>
                     )}
                   </div>

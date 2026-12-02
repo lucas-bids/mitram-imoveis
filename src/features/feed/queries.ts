@@ -3,11 +3,15 @@ import { FEED_RULE_FIELDS } from "@/features/properties/queries";
 import { logError } from "@/lib/logger";
 import type { FeedProperty } from "./types";
 
-/** Teto de anúncios por arquivo XML imposto pelo GrupoZap. */
+/**
+ * Teto de anúncios por arquivo XML imposto pelo GrupoZap. O Imovelweb não
+ * documenta limite, então a mesma consulta serve aos dois feeds.
+ */
 export const FEED_MAX_LISTINGS = 50000;
 
 /**
- * Imóveis elegíveis ao feed dos portais: todo imóvel publicado.
+ * Imóveis elegíveis aos feeds dos portais (OLX/ZAP/VivaReal e Imovelweb):
+ * todo imóvel publicado.
  *
  * O XML é a única fonte de anúncios do portal — a carga substitui tudo o que
  * existe lá —, então não há seleção por imóvel.
@@ -26,11 +30,11 @@ export async function getFeedProperties(): Promise<FeedProperty[]> {
   const { data, error } = await supabase
     .from("properties")
     .select(`
-      id, slug, condominium_fee, iptu, iptu_period, street, number,
+      id, slug, featured, condominium_fee, iptu, iptu_period, street, number,
       complement, latitude, longitude, display_address, suites,
       parking_spaces, floor, building_floors, year_built, furnished,
       ${FEED_RULE_FIELDS},
-      property_features (features (olx_code))
+      property_features (features (olx_code, feature_imovelweb_codes (imovelweb_type_id, characteristic_id)))
     `)
     .eq("status", "published")
     .order("updated_at", { ascending: false })

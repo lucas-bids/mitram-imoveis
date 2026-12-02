@@ -33,7 +33,7 @@ lists.
 | UI, Tailwind, responsive layout, accessibility | `agent_docs/styling.md` (+ `ui-reviewer` agent) |
 | OLX / ZAP / VivaReal feed | `agent_docs/feed.md`, then the `olx-zap-feed` skill for portal rules |
 | Chaves na Mão feed (not built yet) | the `chaves-na-mao-feed` skill for portal rules; `agent_docs/feed.md` for the existing feed code to mirror |
-| Imovelweb feed (not built yet) | the `imovelweb-feed` skill for portal rules and catalog IDs; `agent_docs/feed.md` for the existing feed code to mirror |
+| Imovelweb feed | `agent_docs/feed.md`, then the `imovelweb-feed` skill for portal rules, catalog IDs and the validator |
 | SEO, sitemap, error logging | no doc — `src/app/sitemap.ts`, `robots.ts`, `src/components/seo/`, `src/lib/jsonLd.ts`, `src/app/api/log-error/` |
 | Local setup, deployment | `README.md`, `supabase/README.md` |
 

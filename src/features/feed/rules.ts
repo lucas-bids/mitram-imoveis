@@ -1,5 +1,6 @@
 import {
-  FEED_LIMITS,
+  IMOVELWEB_LIMITS,
+  OLX_LIMITS,
   LOT_AREA_TYPES,
   MIN_BEDROOMS_BY_TYPE,
   ROOMS_REQUIRED_TYPES,
@@ -9,15 +10,15 @@ import {
 import type { FeedMedia, FeedProperty } from "./types";
 
 /**
- * Regras que o portal (OLX/ZAP/VivaReal) impõe a cada anúncio.
+ * Regras que os portais impõem a cada anúncio: OLX/ZAP/VivaReal (VrSync) e
+ * Imovelweb (OpenNavent).
  *
- * Fonte única: o feed usa para decidir se omite um imóvel, o formulário do
- * painel usa para bloquear a publicação e a listagem do painel usa para
- * sinalizar imóveis publicados que estão fora do portal. Se cada um tivesse a
- * sua cópia, o painel aceitaria algo que o feed descartaria em silêncio.
+ * Fonte única: cada feed usa as suas para decidir se omite um imóvel, o
+ * formulário do painel usa as duas juntas (`publishIssues`) para bloquear a
+ * publicação e a listagem do painel usa para sinalizar imóveis publicados que
+ * estão fora de algum portal. Se cada um tivesse a sua cópia, o painel
+ * aceitaria algo que um feed descartaria em silêncio.
  */
-
-const { MIN_IMAGES, MIN_TITLE, MAX_TITLE, MIN_DESCRIPTION, MAX_DESCRIPTION } = FEED_LIMITS;
 
 /** Campo do formulário ao qual o problema se refere; `media` são as fotos. */
 export type FeedIssueField =
@@ -47,6 +48,8 @@ export type FeedRuleInput = {
   purpose: "sale" | "rent";
   /** Valor em `property_types.olx_property_type`; null = tipo sem mapeamento. */
   olxPropertyType: string | null | undefined;
+  /** Valor em `property_types.imovelweb_type_id`; null = tipo sem mapeamento. */
+  imovelwebTypeId: number | null | undefined;
   price: number | null | undefined;
   postal_code: string | null | undefined;
   hasNeighborhood: boolean;
@@ -123,8 +126,9 @@ export function isValidPostalCode(value: string | null | undefined): boolean {
   return (value ?? "").replace(/\D/g, "").length === 8;
 }
 
-/** Todos os problemas que impedem o imóvel de ir para o portal, em ordem. */
-export function feedIssues(input: FeedRuleInput): FeedIssue[] {
+/** Todos os problemas que impedem o imóvel de ir para o OLX/ZAP/VivaReal, em ordem. */
+export function olxFeedIssues(input: FeedRuleInput): FeedIssue[] {
+  const { MIN_IMAGES, MIN_TITLE, MAX_TITLE, MIN_DESCRIPTION, MAX_DESCRIPTION } = OLX_LIMITS;
   const issues: FeedIssue[] = [];
   const add = (field: FeedIssueField, message: string) => issues.push({ field, message });
 
@@ -183,15 +187,101 @@ export function feedIssues(input: FeedRuleInput): FeedIssue[] {
   return issues;
 }
 
+/** Só caracteres ASCII imprimíveis: o `codigoAnuncio` do Imovelweb não aceita diacríticos. */
+const ASCII_PRINTABLE = /^[\x20-\x7E]+$/;
+
+/**
+ * Todos os problemas que impedem o imóvel de ir para o Imovelweb, em ordem.
+ *
+ * Bairro e `idLocalidade` não são exigidos: sem o ID, o feed envia a
+ * localidade em texto. Vídeo e tour inválidos são omitidos pelo gerador, não
+ * derrubam o anúncio (e o formulário já os valida em qualquer status).
+ */
+export function imovelwebFeedIssues(input: FeedRuleInput): FeedIssue[] {
+  const { MIN_IMAGES, MIN_TITLE, MAX_TITLE, MIN_DESCRIPTION, MAX_DESCRIPTION, MAX_LISTING_CODE } = IMOVELWEB_LIMITS;
+  const issues: FeedIssue[] = [];
+  const add = (field: FeedIssueField, message: string) => issues.push({ field, message });
+
+  const code = input.internal_code ?? "";
+  const title = plainText(input.title ?? "");
+  const description = plainText(input.description ?? "");
+
+  if (!code) add("internal_code", "Informe o código do imóvel");
+  else if (!ASCII_PRINTABLE.test(code) || code.length > MAX_LISTING_CODE) {
+    add("internal_code", `O código do imóvel precisa ter até ${MAX_LISTING_CODE} caracteres, sem acentos (exigência do Imovelweb)`);
+  }
+  if (title.length < MIN_TITLE || title.length > MAX_TITLE) {
+    add("title", `Título com ${title.length} caracteres (o Imovelweb exige entre ${MIN_TITLE} e ${MAX_TITLE})`);
+  }
+  if (description.length < MIN_DESCRIPTION || description.length > MAX_DESCRIPTION) {
+    add(
+      "description",
+      `Descrição com ${description.length} caracteres (o Imovelweb exige entre ${MIN_DESCRIPTION} e ${MAX_DESCRIPTION.toLocaleString("pt-BR")})`,
+    );
+  }
+
+  if (!input.imovelwebTypeId) add("property_type_id", "Este tipo de imóvel não tem correspondência no Imovelweb");
+
+  if (!input.hasCity) add("city_id", "Selecione a cidade");
+  if (!input.hasState) add("state", "Selecione o estado");
+
+  if (input.imageCount < MIN_IMAGES) {
+    add("media", `${input.imageCount} foto(s); o Imovelweb exige ao menos ${MIN_IMAGES}`);
+  }
+
+  if (positiveInt(input.price) === null) {
+    add("price", input.purpose === "sale" ? "Informe o preço de venda" : "Informe o valor do aluguel");
+  }
+
+  // O XSD exige ao menos uma característica; a área é a que todo imóvel tem.
+  if (positiveInt(input.total_area) === null && positiveInt(input.private_area) === null) {
+    add("private_area", "Informe a área privativa ou a área total");
+  }
+
+  return issues;
+}
+
+/**
+ * O que o painel exige para publicar: as regras de todos os portais, porque
+ * todo imóvel publicado vai para todos os feeds. Um problema por campo (o do
+ * OLX primeiro), para o formulário não repetir a mesma mensagem.
+ */
+export function publishIssues(input: FeedRuleInput): FeedIssue[] {
+  const seen = new Set<FeedIssueField>();
+  const issues: FeedIssue[] = [];
+  for (const issue of [...olxFeedIssues(input), ...imovelwebFeedIssues(input)]) {
+    if (seen.has(issue.field)) continue;
+    seen.add(issue.field);
+    issues.push(issue);
+  }
+  return issues;
+}
+
 /**
  * Links opcionais: o formulário bloqueia a publicação com um link inválido,
  * mas o feed apenas omite o link em vez de derrubar o anúncio inteiro.
  */
 const OMITTABLE_FIELDS: ReadonlySet<FeedIssueField> = new Set<FeedIssueField>(["youtube_url", "virtual_tour_url"]);
 
-/** Motivo pelo qual o feed omite o imóvel, ou null se ele entra no arquivo. */
-export function feedExclusionReason(input: FeedRuleInput): string | null {
-  return feedIssues(input).find((issue) => !OMITTABLE_FIELDS.has(issue.field))?.message ?? null;
+function firstBlockingMessage(issues: FeedIssue[]): string | null {
+  return issues.find((issue) => !OMITTABLE_FIELDS.has(issue.field))?.message ?? null;
+}
+
+/** Motivo pelo qual o feed OLX/ZAP/VivaReal omite o imóvel, ou null se ele entra. */
+export function olxExclusionReason(input: FeedRuleInput): string | null {
+  return firstBlockingMessage(olxFeedIssues(input));
+}
+
+/** Motivo pelo qual o feed do Imovelweb omite o imóvel, ou null se ele entra. */
+export function imovelwebExclusionReason(input: FeedRuleInput): string | null {
+  return firstBlockingMessage(imovelwebFeedIssues(input));
+}
+
+/** Motivo de exclusão em cada portal; null onde o imóvel entra. */
+export type PortalExclusions = { olx: string | null; imovelweb: string | null };
+
+export function portalExclusions(input: FeedRuleInput): PortalExclusions {
+  return { olx: olxExclusionReason(input), imovelweb: imovelwebExclusionReason(input) };
 }
 
 /** Campos de `FeedProperty` que as regras leem; a listagem do painel usa o mesmo recorte. */
@@ -215,7 +305,7 @@ export type FeedRuleProperty = Pick<
   | "property_media"
 >;
 
-/** Só fotos de verdade: plantas baixas e PDFs não contam para o `<Media>`. */
+/** Só fotos de verdade: plantas baixas e PDFs não contam para o `<Media>` nem para o mínimo de fotos. */
 export function imageMedia(media: FeedMedia[] | null): FeedMedia[] {
   return (media ?? [])
     .filter((item) => (item.media_type ?? "image") === "image" && !!item.public_url)
@@ -229,6 +319,7 @@ export function ruleInputFromProperty(property: FeedRuleProperty): FeedRuleInput
     description: property.description,
     purpose: property.purpose,
     olxPropertyType: property.property_types?.olx_property_type,
+    imovelwebTypeId: property.property_types?.imovelweb_type_id,
     price: property.price,
     postal_code: property.postal_code,
     hasNeighborhood: !!property.neighborhoods?.name,
