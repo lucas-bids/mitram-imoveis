@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { FEED_LIMITS } from "@/features/feed/limits";
-import { type FeedIssueField, feedIssues, isValidPostalCode, virtualTourUrlIssue, youtubeUrlIssue } from "@/features/feed/rules";
+import { PUBLISH_LIMITS } from "@/features/feed/limits";
+import { type FeedIssueField, isValidPostalCode, publishIssues, virtualTourUrlIssue, youtubeUrlIssue } from "@/features/feed/rules";
 
-const { MIN_TITLE, MAX_TITLE, MIN_DESCRIPTION, MAX_DESCRIPTION } = FEED_LIMITS;
+const { MIN_TITLE, MAX_TITLE, MIN_DESCRIPTION, MAX_DESCRIPTION } = PUBLISH_LIMITS;
 
 /**
  * Inputs numéricos do formulário chegam como string, e um campo vazio chega
@@ -17,9 +17,10 @@ const optionalNumber = z.preprocess(
 
 const basePropertySchema = z.object({
   internal_code: z.string().trim().min(1, "Informe o código do imóvel").max(50, "Máximo de 50 caracteres"),
-  // Limites do Title no feed VrSync (OLX/ZAP/VivaReal). Validar aqui, e não só
-  // na geração do feed, evita que um imóvel publicado saia silenciosamente do
-  // portal por causa de uma edição de título.
+  // Limites do título nos feeds (o mais restritivo entre OLX/ZAP/VivaReal e
+  // Imovelweb). Validar aqui, e não só na geração do feed, evita que um imóvel
+  // publicado saia silenciosamente de um portal por causa de uma edição de
+  // título.
   title: z
     .string()
     .trim()
@@ -35,7 +36,7 @@ const basePropertySchema = z.object({
   iptu: z.coerce.number().optional().nullable(),
   // O VrSync exige saber se o IPTU informado é anual ou mensal.
   iptu_period: z.enum(["Yearly", "Monthly"]).default("Yearly"),
-  // Mesma regra do Description do feed.
+  // Mesma regra da descrição nos feeds (o mais restritivo dos portais).
   description: z
     .string()
     .trim()
@@ -72,15 +73,17 @@ const basePropertySchema = z.object({
 export type PropertyFormValues = z.infer<typeof basePropertySchema>;
 
 /**
- * O que o formulário sabe além dos próprios campos e que as regras do portal
- * precisam: quantas fotos o imóvel tem e o tipo OLX de cada tipo de imóvel.
+ * O que o formulário sabe além dos próprios campos e que as regras dos portais
+ * precisam: quantas fotos o imóvel tem e o mapeamento de cada tipo de imóvel
+ * no OLX e no Imovelweb.
  */
 export type PropertySchemaContext = {
   imageCount: number;
   olxTypeById: ReadonlyMap<string, string | null>;
+  imovelwebTypeById: ReadonlyMap<string, number | null>;
 };
 
-/** Regras do portal que o schema base (ou o bloco acima) já cobre com mensagem própria. */
+/** Regras dos portais que o schema base (ou o bloco acima) já cobre com mensagem própria. */
 const VALIDATED_AT_EVERY_STATUS: ReadonlySet<FeedIssueField> = new Set<FeedIssueField>([
   "internal_code",
   "title",
@@ -95,9 +98,9 @@ const VALIDATED_AT_EVERY_STATUS: ReadonlySet<FeedIssueField> = new Set<FeedIssue
 
 /**
  * Rascunhos podem ser salvos incompletos — as fotos, por exemplo, costumam
- * chegar depois. Já `published` exige tudo o que o OLX/ZAP/VivaReal exigem
- * (`feedIssues`), porque todo imóvel publicado vai para o feed e um imóvel
- * fora das regras seria descartado em silêncio.
+ * chegar depois. Já `published` exige tudo o que o OLX/ZAP/VivaReal e o
+ * Imovelweb exigem (`publishIssues`), porque todo imóvel publicado vai para os
+ * dois feeds e um imóvel fora das regras seria descartado em silêncio.
  */
 export function buildPropertySchema(ctx: PropertySchemaContext) {
   return basePropertySchema.superRefine((data, context) => {
@@ -115,12 +118,13 @@ export function buildPropertySchema(ctx: PropertySchemaContext) {
 
     if (data.status !== "published") return;
 
-    const problems = feedIssues({
+    const problems = publishIssues({
       internal_code: data.internal_code,
       title: data.title,
       description: data.description,
       purpose: data.purpose,
       olxPropertyType: ctx.olxTypeById.get(data.property_type_id) ?? null,
+      imovelwebTypeId: ctx.imovelwebTypeById.get(data.property_type_id) ?? null,
       price: data.price,
       postal_code: data.postal_code,
       hasNeighborhood: !!data.neighborhood_id,
@@ -140,7 +144,7 @@ export function buildPropertySchema(ctx: PropertySchemaContext) {
       if (problem.field === "media") {
         // As fotos não são um campo do formulário; o erro aparece junto do
         // status, que é o que o usuário tentou mudar.
-        issue("status", `Para publicar, adicione ao menos ${FEED_LIMITS.MIN_IMAGES} fotos (há ${ctx.imageCount})`);
+        issue("status", `Para publicar, adicione ao menos ${PUBLISH_LIMITS.MIN_IMAGES} fotos (há ${ctx.imageCount})`);
         continue;
       }
       issue(problem.field, problem.message);

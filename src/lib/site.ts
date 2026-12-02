@@ -117,6 +117,19 @@ export const SITE = {
   ogImage: "/opengraph-image.jpg",
 } as const;
 
+/**
+ * Cadastro da Mitram no Imovelweb, usado no `<publicador>` do feed.
+ *
+ * `agencyCode` é o `codigoImobiliaria` que o próprio Imovelweb atribuiu no
+ * onboarding — não é o CRECI. Não é segredo: o XML não tem autenticação e o
+ * código só identifica de qual imobiliária são os anúncios. O feed envia só
+ * ele, de propósito: qualquer dado de contato enviado ali substituiria o
+ * cadastrado no painel do Imovelweb.
+ */
+export const IMOVELWEB = {
+  agencyCode: "47452113",
+} as const;
+
 /** Link do WhatsApp com mensagem pré-preenchida. */
 export function whatsappLink(message: string): string {
   return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`;

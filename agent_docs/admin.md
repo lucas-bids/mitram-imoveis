@@ -30,30 +30,36 @@ and `getPropertyMediaStoragePaths(client, id)` for the permanent delete.
 
 `/admin/imoveis/[id]/duplicar` reuses `PropertyForm` as a create: it clears
 `id`, `slug`, `internal_code` and media, forces `status: "draft"`, and trims the
-title so the " (Cópia)" suffix fits `FEED_LIMITS.MAX_TITLE`.
+title so the " (Cópia)" suffix fits `PUBLISH_LIMITS.MAX_TITLE`.
 
 ## Validation
 
 `src/features/admin/properties/schema.ts` exports `buildPropertySchema(ctx)`,
 used for **both create and edit**; `PropertyFormValues` is its inferred type.
 `ctx` carries what the rules need beyond the form fields (photo count, each
-property type's `olx_property_type`); `PropertyForm.tsx` feeds it through a ref
-read by the resolver.
+property type's `olx_property_type` and `imovelweb_type_id`);
+`PropertyForm.tsx` feeds it through a ref read by the resolver.
 
-- **Publishing enforces the portal rules.** When `status === "published"`,
-  `feedIssues` (`src/features/feed/rules.ts`) runs: ≥ 5 photos (error shown on
-  `status`), price > 0, area > 0 (lot area for land/farm/industrial), bedrooms
-  and bathrooms for residential types (studio ≥ 1 bedroom), and a property type
-  mapped to OLX. Drafts save incomplete. `rules.ts` is the single source: the
-  feed (`feedExclusionReason`) and the admin list use the same function.
+- **Publishing enforces the portal rules of every feed.** When
+  `status === "published"`, `publishIssues` (`src/features/feed/rules.ts`) runs
+  the OLX and Imovelweb rules together (one message per field, OLX first): ≥ 5
+  photos (error shown on `status`), price > 0, area > 0 (lot area for
+  land/farm/industrial), bedrooms and bathrooms for residential types (studio
+  ≥ 1 bedroom), and a property type mapped to **both** OLX and Imovelweb.
+  Drafts save incomplete. `rules.ts` is the single source: the feeds
+  (`olxExclusionReason`, `imovelwebExclusionReason`) and the admin list
+  (`portalExclusions`) use the same functions.
 - Video must be YouTube; virtual tour must be HTTPS and not a URL shortener —
   checked at every status. The feed omits an invalid link rather than the
   listing.
 
 - `internal_code` and `title` are required; `status` here excludes `trashed`.
-- `title` (10–100) and `description` (50–3000) carry the feed's length limits
-  **at every status**, so a published property can't drift out of the portal.
-  The numbers come from `FEED_LIMITS` (`src/features/feed/limits.ts`).
+- `title` (10–80) and `description` (50–3000) carry the strictest of the
+  feeds' length limits **at every status**, so a published property can't drift
+  out of a portal. The numbers come from `PUBLISH_LIMITS`
+  (`src/features/feed/limits.ts`): title max is Imovelweb's 80, description
+  max is OLX's 3000. Properties published before the 80-character limit keep
+  their title until edited, and show the "Fora do Imovelweb" badge meanwhile.
   `internal_code` is read-only when `isEdit` — see `properties.md`.
 - Address fields (`street`, `number`, `neighborhood_id`, `city_id`, `state`,
   `postal_code`) are required.
@@ -90,14 +96,14 @@ The format is JPEG, not WebP, because the OLX/ZAP/VivaReal feed only accepts
 JPG. This costs the public site nothing — Supabase URLs go through Next's
 image optimizer, which serves WebP/AVIF regardless. `scripts/backfill-jpeg-images.mjs`
 converts the pre-existing WebP objects. The feed's 5-photo minimum is
-`FEED_LIMITS.MIN_IMAGES`. `ImageUpload.tsx` warns below it; the schema blocks
+`PUBLISH_LIMITS.MIN_IMAGES`. `ImageUpload.tsx` warns below it; the schema blocks
 publishing below it; and with `lockMinimum` (persisted status is `published`)
 deleting a photo is disabled at ≤ 5 — deletes write immediately, so the DB
 status, not the form's, decides.
 
-The admin list (`/admin/imoveis`) shows a "Fora do OLX" badge plus the reason
-on published properties the feed would drop (`getAdminProperties` selects
-`FEED_RULE_FIELDS`, shared with the feed query).
+The admin list (`/admin/imoveis`) shows a "Fora do OLX" and/or "Fora do
+Imovelweb" badge plus the reason on published properties a feed would drop
+(`getAdminProperties` selects `FEED_RULE_FIELDS`, shared with the feed query).
 
 `ImageUpload.tsx` compresses with `browser-image-compression` before upload and
 reorders with `@hello-pangea/dnd` (`sort_order`). It takes a **`deferDbWrites`**

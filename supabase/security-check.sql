@@ -25,6 +25,7 @@ WITH expected_tables AS (
     'cities',
     'neighborhoods',
     'features',
+    'feature_imovelweb_codes',
     'properties',
     'property_features',
     'property_media',
@@ -76,7 +77,7 @@ open_write_policies AS (
     )
 ),
 
--- 1. RLS ligada em TODA tabela do schema public, não só nas 8 esperadas: uma
+-- 1. RLS ligada em TODA tabela do schema public, não só nas esperadas: uma
 --    tabela nova sem RLS nasce gravável pela chave anon (que é pública por
 --    natureza — vai no bundle do navegador).
 rls_checks AS (
@@ -89,7 +90,7 @@ rls_checks AS (
   WHERE t.schemaname = 'public'
 ),
 
--- 2. As 8 tabelas esperadas continuam existindo.
+-- 2. As tabelas esperadas continuam existindo.
 table_checks AS (
   SELECT
     'tabela'::text,

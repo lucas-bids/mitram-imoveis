@@ -1,4 +1,4 @@
-/** Utilitários de XML compartilhados pelos geradores de feed (VrSync e Chaves na Mão). */
+/** Utilitários de XML compartilhados pelos geradores de feed (VrSync, Chaves na Mão e OpenNavent). */
 
 export function escapeXml(value: string): string {
   return value
@@ -22,4 +22,10 @@ export function countInt(value: number | null | undefined): number | null {
   if (value === null || value === undefined) return null;
   const rounded = Math.round(value);
   return Number.isFinite(rounded) && rounded >= 0 ? rounded : null;
+}
+
+/** Elemento simples; valor nulo ou vazio não gera nada. O valor já vem escapado. */
+export function tag(name: string, value: string | number | null, attrs = ""): string {
+  if (value === null || value === "") return "";
+  return `<${name}${attrs}>${value}</${name}>`;
 }

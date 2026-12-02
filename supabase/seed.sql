@@ -4,32 +4,34 @@
 -- We assume an admin user exists or we create properties without checking auth (bypassing RLS or running as superuser)
 
 -- Property Types
--- olx_property_type/olx_usage_type mapeiam para os enums fechados do VrSync.
--- cnm_tipo/cnm_finalidade mapeiam para as listas fechadas do Chaves na Mão.
--- Tipo sem mapeamento não entra no feed (ver migrations 20260922000000 e
--- 20261202000000).
-INSERT INTO property_types (id, name, slug, sort_order, olx_property_type, olx_usage_type, cnm_tipo, cnm_finalidade) VALUES
-('11111111-1111-1111-1111-111111111111', 'Casa', 'casa', 1, 'Residential / Home', 'Residential', 'Casa / Sobrado', 'RE'),
-('22222222-2222-2222-2222-222222222222', 'Apartamento', 'apartamento', 2, 'Residential / Apartment', 'Residential', 'Apartamento', 'RE'),
-('33333333-3333-3333-3333-333333333333', 'Sobrado', 'sobrado', 3, 'Residential / Sobrado', 'Residential', 'Casa / Sobrado', 'RE'),
-('44444444-4444-4444-4444-444444444444', 'Terreno', 'terreno', 4, 'Residential / Land Lot', 'Residential', 'Terreno / Lote', 'RE'),
-('55555555-5555-5555-5555-555555555555', 'Chácara', 'chacara', 5, 'Residential / Farm Ranch', 'Residential', 'Sítio / Chácara', 'RE'),
-('66666666-6666-6666-6666-666666666666', 'Casa em condomínio', 'casa-em-condominio', 6, 'Residential / Condo', 'Residential', 'Casa / Sobrado em Condomínio', 'RE')
+-- olx_property_type/olx_usage_type mapeiam para os enums fechados do VrSync;
+-- cnm_tipo/cnm_finalidade para as listas fechadas do Chaves na Mão;
+-- imovelweb_* para o catálogo de tipos/subtipos do Imovelweb (OpenNavent).
+-- Tipo sem mapeamento não entra no feed daquele portal (ver migrations
+-- 20260922000000, 20261202000000 e 20261202000001).
+INSERT INTO property_types (id, name, slug, sort_order, olx_property_type, olx_usage_type, cnm_tipo, cnm_finalidade, imovelweb_type_id, imovelweb_type_name, imovelweb_subtype_id, imovelweb_subtype_name) VALUES
+('11111111-1111-1111-1111-111111111111', 'Casa', 'casa', 1, 'Residential / Home', 'Residential', 'Casa / Sobrado', 'RE', 1, 'Casa', 5, 'Padrão'),
+('22222222-2222-2222-2222-222222222222', 'Apartamento', 'apartamento', 2, 'Residential / Apartment', 'Residential', 'Apartamento', 'RE', 2, 'Apartamento', 1, 'Padrão'),
+('33333333-3333-3333-3333-333333333333', 'Sobrado', 'sobrado', 3, 'Residential / Sobrado', 'Residential', 'Casa / Sobrado', 'RE', 1, 'Casa', 33, 'Sobrado'),
+('44444444-4444-4444-4444-444444444444', 'Terreno', 'terreno', 4, 'Residential / Land Lot', 'Residential', 'Terreno / Lote', 'RE', 1003, 'Terreno', 8, 'Terreno Padrão'),
+('55555555-5555-5555-5555-555555555555', 'Chácara', 'chacara', 5, 'Residential / Farm Ranch', 'Residential', 'Sítio / Chácara', 'RE', 1004, 'Rurais', 10, 'Chácara'),
+('66666666-6666-6666-6666-666666666666', 'Casa em condomínio', 'casa-em-condominio', 6, 'Residential / Condo', 'Residential', 'Casa / Sobrado em Condomínio', 'RE', 1, 'Casa', 6, 'Casa de Condomínio')
 ON CONFLICT (slug) DO NOTHING;
 
 -- Cities
-INSERT INTO cities (id, name, state, slug) VALUES
-('aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Curitiba', 'PR', 'curitiba')
+-- imovelweb_location_id é o idLocalidade do catálogo do Imovelweb.
+INSERT INTO cities (id, name, state, slug, imovelweb_location_id) VALUES
+('aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Curitiba', 'PR', 'curitiba', 'V1-C-106015')
 ON CONFLICT (state, slug) DO NOTHING;
 
 -- Neighborhoods
-INSERT INTO neighborhoods (id, city_id, name, slug) VALUES
-('bbbb1111-bbbb-1111-bbbb-1111bbbb1111', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Hauer', 'hauer'),
-('bbbb2222-bbbb-2222-bbbb-2222bbbb2222', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Santa Felicidade', 'santa-felicidade'),
-('bbbb3333-bbbb-3333-bbbb-3333bbbb3333', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Guaíra', 'guaira'),
-('bbbb4444-bbbb-4444-bbbb-4444bbbb4444', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Bigorrilho', 'bigorrilho'),
-('bbbb5555-bbbb-5555-bbbb-5555bbbb5555', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Pilarzinho', 'pilarzinho'),
-('bbbb6666-bbbb-6666-bbbb-6666bbbb6666', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Abranches', 'abranches')
+INSERT INTO neighborhoods (id, city_id, name, slug, imovelweb_location_id) VALUES
+('bbbb1111-bbbb-1111-bbbb-1111bbbb1111', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Hauer', 'hauer', 'V1-D-508654'),
+('bbbb2222-bbbb-2222-bbbb-2222bbbb2222', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Santa Felicidade', 'santa-felicidade', 'V1-D-508674'),
+('bbbb3333-bbbb-3333-bbbb-3333bbbb3333', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Guaíra', 'guaira', 'V1-D-508653'),
+('bbbb4444-bbbb-4444-bbbb-4444bbbb4444', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Bigorrilho', 'bigorrilho', 'V1-D-508629'),
+('bbbb5555-bbbb-5555-bbbb-5555bbbb5555', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Pilarzinho', 'pilarzinho', 'V1-D-508667'),
+('bbbb6666-bbbb-6666-bbbb-6666bbbb6666', 'aaaa1111-aaaa-1111-aaaa-1111aaaa1111', 'Abranches', 'abranches', 'V1-D-508617')
 ON CONFLICT (city_id, slug) DO NOTHING;
 
 -- Features
@@ -45,6 +47,30 @@ INSERT INTO features (id, name, slug, olx_code, cnm_area_comum, cnm_area_privati
 ('cccc5555-cccc-5555-cccc-5555cccc5555', 'Área de serviço', 'area-de-servico', 'Laundry', NULL, 'Área de serviço'),
 ('cccc6666-cccc-6666-cccc-6666cccc6666', 'Portaria 24h', 'portaria-24h', 'Concierge 24h', 'Portaria 24h', NULL)
 ON CONFLICT (slug) DO NOTHING;
+
+-- Códigos de característica do Imovelweb, por idTipo (o catálogo varia por
+-- tipo). Mesma regra da migration 20261202000001: Áreas Comuns quando existe
+-- para o tipo, senão Área Privativa.
+-- Por slug, não pelos UUIDs do seed: `npm run db:apply` também roda contra
+-- um banco existente, onde as características podem ter outros ids.
+INSERT INTO feature_imovelweb_codes (feature_id, imovelweb_type_id, characteristic_id)
+SELECT f.id, m.type_id, m.code
+FROM (VALUES
+  ('churrasqueira',   2, '10048'),
+  ('piscina',         2, '10140'),
+  ('elevador',        2, '10071'),
+  ('sacada',          2, '20199'),
+  ('area-de-servico', 2, '20017'),
+  ('portaria-24h',    2, '10158'),
+  ('churrasqueira',   1, '20048'),
+  ('piscina',         1, '10140'),
+  ('elevador',        1, '20071'),
+  ('sacada',          1, '20199'),
+  ('area-de-servico', 1, '20017'),
+  ('churrasqueira',   1004, '20048')
+) AS m(slug, type_id, code)
+JOIN features f ON f.slug = m.slug
+ON CONFLICT (feature_id, imovelweb_type_id) DO NOTHING;
 
 -- Properties
 INSERT INTO properties (id, internal_code, title, slug, purpose, property_type_id, status, price, description, city_id, neighborhood_id, bedrooms, bathrooms, parking_spaces, total_area, featured)

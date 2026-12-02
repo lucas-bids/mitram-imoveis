@@ -9,7 +9,7 @@ O banco **não é criado automaticamente** só por existir os arquivos no reposi
 1. Abra o [Supabase SQL Editor](https://supabase.com/dashboard/project/cvfqzmprnwkxqnzqhtpj/sql/new).
 2. Cole e execute o conteúdo completo de [`supabase/setup-complete.sql`](setup-complete.sql).
 3. Execute [`supabase/verify.sql`](verify.sql) para confirmar:
-   - 9 tabelas com status `OK`
+   - 10 tabelas com status `OK`
    - 4 enums (`property_purpose`, `property_status`, `media_type`, `user_management_action`)
    - 2 buckets (`property-images`, `property-floorplans`)
 4. Execute [`supabase/security-check.sql`](security-check.sql) e confirme

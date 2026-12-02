@@ -3,7 +3,7 @@ import { BRAZILIAN_STATES } from "@/features/admin/properties/components/address
 import { LOT_AREA_TYPES } from "./limits";
 import {
   feedArea,
-  feedExclusionReason,
+  olxExclusionReason,
   imageMedia,
   plainText,
   positiveInt,
@@ -11,7 +11,7 @@ import {
   virtualTourUrlIssue,
   youtubeUrlIssue,
 } from "./rules";
-import { cdata, countInt, escapeXml } from "./xml";
+import { cdata, countInt, escapeXml, tag } from "./xml";
 import type { FeedBuildResult, FeedExclusion, FeedMedia, FeedProperty } from "./types";
 
 /**
@@ -31,11 +31,6 @@ import type { FeedBuildResult, FeedExclusion, FeedMedia, FeedProperty } from "./
  */
 
 const STATE_NAMES = new Map<string, string>(BRAZILIAN_STATES.map(([uf, name]) => [uf, name]));
-
-function tag(name: string, value: string | number | null, attrs = ""): string {
-  if (value === null || value === "") return "";
-  return `<${name}${attrs}>${value}</${name}>`;
-}
 
 function locationBlock(property: FeedProperty): string {
   const city = property.neighborhoods?.cities;
@@ -197,7 +192,7 @@ export function buildVrSyncFeed(properties: FeedProperty[], now = new Date()): F
 
   for (const property of properties) {
     const images = imageMedia(property.property_media);
-    const reason = feedExclusionReason(ruleInputFromProperty(property));
+    const reason = olxExclusionReason(ruleInputFromProperty(property));
 
     if (reason) {
       excluded.push({ internal_code: property.internal_code, title: property.title, reason });
