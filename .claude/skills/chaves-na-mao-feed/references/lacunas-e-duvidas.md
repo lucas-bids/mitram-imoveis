@@ -38,6 +38,19 @@ da lista de perguntas.
 | Exemplos de item na doc × lista oficial | A doc usa `Salão de Festas`, `Quadra de Esportes`, `Elevador`, `Armário Embutido`, `Piso Porcelanato`, `Box Blindex`, `Varanda Gourmet`; a lista tem `Salão de festas`, `Quadra de esporte`, `Elevador(es)`, `Armário(s) embutido(s)`, `Piso porcelanato`, `Banheiro com box blindex`, `Varanda gourmet` | **A lista oficial (`data/`) prevalece.** Não copie nomes dos exemplos da doc. |
 | Links cruzados | A doc de leads aponta o XML para `tecnologiacnm.github.io/cnm-xml-documentation/` | Usar `chavesnamao.github.io/xml-documentation/` (a doc atual). |
 
+## Decisões adotadas na implementação (Mitram)
+
+Implementado em `src/features/feed/chavesnamao.ts` (rota
+`/api/feed/chavesnamao.xml`). Até o suporte responder:
+
+- `valor_iptu`: **anual** (IPTU mensal × 12).
+- `destaque`: sempre `0` (destaque pode consumir cota paga).
+- Endereço: `display_address` All → endereço completo; Street → rua sem
+  `numero`/`complemento`; Neighborhood → `esconder_endereco_imovel=1`, sem
+  rua nem coordenadas.
+- Característica mapeada nas duas listas → `area_comum` em tipos de
+  condomínio, `area_privativa` nos demais.
+
 ## Acesso às listas de itens
 
 As páginas `chavesnamao.com.br/imoveis/integracao/areas_*` bloqueiam acesso
