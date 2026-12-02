@@ -1,0 +1,128 @@
+{
+  "_fonte": "api-br-sandbox-open.navent.com (API Open BR, endpoints /v1/*)",
+  "_ambiente": "sandbox",
+  "_geradoEm": "2026-12-02",
+  "_gerador": ".claude/skills/imovelweb-feed/scripts/baixar-catalogos.ts",
+  "campos": {
+    "codigoAviso": {
+      "nombre": "codigoAviso",
+      "descripcion": "Referencia principal del aviso, la clave por la cual se puede acceder al mismo y a todos sus datos.",
+      "posiblesValores": "",
+      "recomendaciones": "El contenido puede ser un número o un código alfanumérico, depende exclusivamente de la forma de identificación utilizada en tu sistema, debe ser único. No se aceptan diacríticos.",
+      "tipo": "String",
+      "maximo": "100",
+      "minimo": "1",
+      "esObligatorio": "Si",
+      "especificacion": "",
+      "ejemplo": "Emprendimiento-ON-18852"
+    },
+    "titulo": {
+      "nombre": "titulo",
+      "descripcion": "Titulo de la publicación.",
+      "posiblesValores": "",
+      "recomendaciones": "En caso de no enviarse ningun dato, el título se formará respetando los siguientes datos: <tipoDePropiedad> en <operacion> en <ubicacion>",
+      "tipo": "String",
+      "maximo": "80",
+      "minimo": "1",
+      "esObligatorio": "Si",
+      "especificacion": "",
+      "ejemplo": "Departamento en Venta en Caballito"
+    },
+    "descripcion": {
+      "nombre": "descripcion",
+      "descripcion": "Espacio para agregar mayor información sobre la propiedad publicada.",
+      "posiblesValores": "",
+      "recomendaciones": "Utilizala para destacar las características que distinguen a tu propiedad del resto.",
+      "tipo": "String",
+      "maximo": "10000",
+      "minimo": "50",
+      "esObligatorio": "Si",
+      "especificacion": "",
+      "ejemplo": "Venta de Departamento 3 AMBIENTES en Caballito. PH desarrollado en planta baja y primer piso.  Refaccionado a nuevo. Amplio hall de entrada.  Agua caliente por termotanque. Calefacción por tiro balanceado (dos estufas), y aire acondicionado  por split frío / calor (en living comedor). Pisos de pinotea en dormitorios, cerámicos en cocina,  y porcelanato en baño. Cocina incorporada al living"
+    },
+    "tipoDePropiedad": {
+      "nombre": "tipoDePropiedad",
+      "descripcion": "Informacion que determina el tipo de propiedad.",
+      "posiblesValores": "",
+      "recomendaciones": "",
+      "tipo": "Object",
+      "maximo": "",
+      "minimo": "",
+      "esObligatorio": "Si",
+      "especificacion": "",
+      "ejemplo": ""
+    },
+    "caracteristicas": {
+      "nombre": "caracteristicas",
+      "descripcion": "Conjunto de caracteristicas que tiene la propiedad.",
+      "posiblesValores": "",
+      "recomendaciones": "",
+      "tipo": "Object",
+      "maximo": "",
+      "minimo": "",
+      "esObligatorio": "Si",
+      "especificacion": "",
+      "ejemplo": ""
+    },
+    "precios": {
+      "nombre": "precios",
+      "descripcion": "Precios de la propiedad del aviso segun el tipo de operacion.",
+      "posiblesValores": "",
+      "recomendaciones": "",
+      "tipo": "Object",
+      "maximo": "",
+      "minimo": "",
+      "esObligatorio": "Si",
+      "especificacion": "",
+      "ejemplo": ""
+    },
+    "multimedia": {
+      "nombre": "multimedia",
+      "descripcion": "Conjunto de multimedia de la propiedad.",
+      "posiblesValores": "",
+      "recomendaciones": "",
+      "tipo": "Object",
+      "maximo": "",
+      "minimo": "",
+      "esObligatorio": "Si",
+      "especificacion": "",
+      "ejemplo": ""
+    },
+    "localizacion": {
+      "nombre": "localizacion",
+      "descripcion": "Localizacion de la propiedad.",
+      "posiblesValores": "",
+      "recomendaciones": "",
+      "tipo": "Object",
+      "maximo": "",
+      "minimo": "",
+      "esObligatorio": "Si",
+      "especificacion": "",
+      "ejemplo": ""
+    },
+    "publicacion": {
+      "nombre": "publicacion",
+      "descripcion": "Informacion de la publicacion.",
+      "posiblesValores": "",
+      "recomendaciones": "",
+      "tipo": "Object",
+      "maximo": "",
+      "minimo": "",
+      "esObligatorio": "Si",
+      "especificacion": "",
+      "ejemplo": ""
+    },
+    "publicador": {
+      "nombre": "publicador",
+      "descripcion": "Informacion del publicador.",
+      "posiblesValores": "",
+      "recomendaciones": "",
+      "tipo": "Object",
+      "maximo": "",
+      "minimo": "",
+      "esObligatorio": "Si",
+      "especificacion": "Debe especificar quien es el que publica el aviso.",
+      "ejemplo": ""
+    }
+  }
+}
