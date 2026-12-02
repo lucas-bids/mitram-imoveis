@@ -1,0 +1,12 @@
+{
+  "_fonte": "api-br-sandbox-open.navent.com (API Open BR, endpoints /v1/*)",
+  "_ambiente": "sandbox",
+  "_geradoEm": "2026-12-02",
+  "_gerador": ".claude/skills/imovelweb-feed/scripts/baixar-catalogos.ts",
+  "moedas": [
+    {
+      "codigoMoneda": "BRL",
+      "nombre": "Reales"
+    }
+  ]
+}

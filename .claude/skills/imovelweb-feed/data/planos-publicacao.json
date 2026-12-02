@@ -1,0 +1,44 @@
+{
+  "_fonte": "api-br-sandbox-open.navent.com (API Open BR, endpoints /v1/*)",
+  "_ambiente": "sandbox",
+  "_geradoEm": "2026-12-02",
+  "_gerador": ".claude/skills/imovelweb-feed/scripts/baixar-catalogos.ts",
+  "planos": [
+    {
+      "nombre": "ALQUILER_SIMPLE"
+    },
+    {
+      "nombre": "HOME"
+    },
+    {
+      "nombre": "DESTACADO"
+    },
+    {
+      "nombre": "SIMPLE"
+    },
+    {
+      "nombre": "GRATIS"
+    },
+    {
+      "nombre": "EXCLUSIVE"
+    },
+    {
+      "nombre": "EXCLUSIVE_II"
+    },
+    {
+      "nombre": "DESARROLLOS_DESTACADO_PLUS"
+    },
+    {
+      "nombre": "DESARROLLOS_SIMPLE_PLUS"
+    },
+    {
+      "nombre": "DESARROLLOS_HOME"
+    },
+    {
+      "nombre": "DESARROLLOS_DESTACADO"
+    },
+    {
+      "nombre": "DESARROLLOS_SIMPLE"
+    }
+  ]
+}

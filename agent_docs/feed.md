@@ -21,3 +21,11 @@ A published property that fails the rules is **omitted and logged**
 (`logWarn`), never emitted invalid. On error the route returns a plain-text 500
 rather than an empty XML, which the portal could read as "zero listings".
 Admin-side enforcement of the same rules is in `admin.md`.
+
+## Other portals (not built yet)
+
+Imovelweb uses a different XML format (OpenNavent, catalog IDs required).
+Its portal rules, ID catalogs and validator live in the `imovelweb-feed`
+skill. A future feed should mirror the flow above (published-only query →
+pure builder → omit-and-log invalid properties → 500 instead of empty XML),
+not reuse `vrsync.ts`.
