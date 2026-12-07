@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { APIProvider, useMapsLibrary } from "@vis.gl/react-google-maps";
 import { CheckCircle2, Loader2, MapPin } from "lucide-react";
 import { UseFormReturn, useWatch } from "react-hook-form";
@@ -10,16 +10,21 @@ import { FormField, SELECT_ARROW_STYLE, SELECT_EXTRA, fieldClasses } from "@/com
 import { PropertyFormValues } from "@/features/admin/properties/schema";
 import { FormSection } from "@/features/admin/properties/components/form/FormSection";
 import { BRAZILIAN_STATES } from "./states";
-import { SearchCreateSelect } from "./SearchCreateSelect";
-import { createCity, createNeighborhood } from "./mutations";
+import { SearchSelect } from "./SearchSelect";
+import { cepDigits, lookupCep } from "./cep";
+import { loadCities, loadNeighborhoods } from "./locations";
+import { normalizeText } from "@/features/admin/properties/components/normalize";
 import { geocodePropertyAddress } from "./geocode";
 import { CityOption, NeighborhoodOption } from "./types";
 import { AddressMapPreview } from "./AddressMapPreview";
 
 interface Props {
   form: UseFormReturn<PropertyFormValues>;
-  initialCities: CityOption[];
-  initialNeighborhoods: NeighborhoodOption[];
+  /** UFs com cidades no catálogo. */
+  states: string[];
+  initialCity: CityOption | null;
+  initialNeighborhood: NeighborhoodOption | null;
+  onLocationChange: (city: CityOption | null, neighborhood: NeighborhoodOption | null) => void;
 }
 
 const MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
@@ -32,12 +37,37 @@ export function AddressSection(props: Props) {
   );
 }
 
-function AddressFields({ form, initialCities, initialNeighborhoods }: Props) {
+/** Lista remota que depende de uma chave (UF ou cidade); vazia sem chave. */
+function useRemoteOptions<T>(key: string | null | undefined, load: (key: string) => Promise<T[]>) {
+  const [result, setResult] = useState<{ key: string; options: T[]; failed: boolean } | null>(null);
+  useEffect(() => {
+    if (!key) return;
+    let cancelled = false;
+    load(key).then(
+      (options) => { if (!cancelled) setResult({ key, options, failed: false }); },
+      () => { if (!cancelled) setResult({ key, options: [], failed: true }); },
+    );
+    return () => { cancelled = true; };
+  }, [key, load]);
+
+  const current = key && result?.key === key ? result : null;
+  return {
+    options: useMemo(() => current?.options ?? [], [current]),
+    loading: !!key && !current,
+    failed: current?.failed ?? false,
+  };
+}
+
+function AddressFields({ form, states, initialCity, initialNeighborhood, onLocationChange }: Props) {
   const { control, register, setValue, getValues, trigger, formState: { errors } } = form;
   const values = useWatch({ control, name: ["state", "city_id", "neighborhood_id", "street", "number", "complement", "postal_code", "latitude", "longitude"] });
   const [state, cityId, neighborhoodId, street, number, , postalCode, latitude, longitude] = values;
-  const [cities, setCities] = useState(initialCities);
-  const [neighborhoods, setNeighborhoods] = useState(initialNeighborhoods);
+  const [city, setCity] = useState(initialCity);
+  const [neighborhood, setNeighborhood] = useState(initialNeighborhood);
+  const [cepNotice, setCepNotice] = useState<string | null>(null);
+  const latestCep = useRef("");
+  const cityList = useRemoteOptions(state, loadCities);
+  const neighborhoodList = useRemoteOptions(cityId, loadNeighborhoods);
   const [confirming, setConfirming] = useState(false);
   const [geocodeError, setGeocodeError] = useState<string | null>(null);
   const [formattedAddress, setFormattedAddress] = useState<string | null>(null);
@@ -45,10 +75,8 @@ function AddressFields({ form, initialCities, initialNeighborhoods }: Props) {
   const geocodingLibrary = useMapsLibrary("geocoding");
   const geocoder = useMemo(() => geocodingLibrary ? new geocodingLibrary.Geocoder() : null, [geocodingLibrary]);
 
-  const stateCities = useMemo(() => cities.filter((city) => city.state === state), [cities, state]);
-  const cityNeighborhoods = useMemo(() => neighborhoods.filter((item) => item.city_id === cityId), [neighborhoods, cityId]);
-  const city = cities.find((item) => item.id === cityId);
-  const neighborhood = neighborhoods.find((item) => item.id === neighborhoodId);
+  // Estado antigo, fora do catálogo, continua aparecendo no imóvel que o usa.
+  const stateOptions = BRAZILIAN_STATES.filter(([uf]) => states.includes(uf) || uf === initialCity?.state || uf === state);
   const fingerprint = JSON.stringify(values.slice(0, 7));
   const confirmed = Boolean(latitude && longitude && confirmedFingerprint === fingerprint);
 
@@ -58,6 +86,68 @@ function AddressFields({ form, initialCities, initialNeighborhoods }: Props) {
     setConfirmedFingerprint("");
     setFormattedAddress(null);
     setGeocodeError(null);
+  };
+
+  // O schema valida de forma síncrona em relação ao setValue, então o pai
+  // precisa conhecer a opção antes de o valor mudar.
+  const changeNeighborhood = (next: NeighborhoodOption | null, nextCity = city) => {
+    setNeighborhood(next);
+    onLocationChange(nextCity, next);
+    setValue("neighborhood_id", next?.id ?? "", { shouldValidate: true, shouldDirty: true });
+  };
+
+  const changeCity = (next: CityOption | null, nextNeighborhood: NeighborhoodOption | null = null) => {
+    setCity(next);
+    onLocationChange(next, nextNeighborhood);
+    setValue("city_id", next?.id ?? "", { shouldValidate: true, shouldDirty: true });
+    changeNeighborhood(nextNeighborhood, next);
+    invalidateLocation();
+  };
+
+  useEffect(() => {
+    onLocationChange(initialCity, initialNeighborhood);
+  }, [onLocationChange, initialCity, initialNeighborhood]);
+
+  /** Preenche o endereço a partir do CEP digitado. Nunca roda ao abrir um imóvel. */
+  const fillFromCep = async (value: string) => {
+    const cep = cepDigits(value);
+    latestCep.current = cep;
+    setCepNotice(null);
+
+    const result = await lookupCep(cep);
+    // Outro CEP foi digitado enquanto este carregava.
+    if (!result || latestCep.current !== cep) return;
+    if (result.status !== "found") {
+      setCepNotice(
+        result.status === "not_found"
+          ? "CEP não encontrado. Confira o número e preencha o endereço manualmente."
+          : "Não foi possível consultar o CEP. Preencha o endereço manualmente.",
+      );
+      return;
+    }
+
+    try {
+      const match = (await loadCities(result.state)).find((item) => item.ibge_code === result.ibge);
+      const options = match ? await loadNeighborhoods(match.id) : [];
+      if (latestCep.current !== cep) return;
+      if (!match) {
+        setCepNotice(`${result.city}/${result.state} ainda não está no catálogo dos portais.`);
+        return;
+      }
+
+      const name = normalizeText(result.neighborhood);
+      const found = name ? options.find((item) => normalizeText(item.name) === name) ?? null : null;
+      setValue("state", result.state, { shouldValidate: true, shouldDirty: true });
+      // Mesma cidade e bairro desconhecido: mantém o bairro já escolhido.
+      const keep = getValues("city_id") === match.id && neighborhood?.in_catalog ? neighborhood : null;
+      changeCity(match, found ?? keep);
+      if (result.street) setValue("street", result.street, { shouldValidate: true, shouldDirty: true });
+      if (name && !found) {
+        setCepNotice(`O bairro “${result.neighborhood}” não está na lista dos portais. Escolha o oficial mais próximo.`);
+      }
+    } catch {
+      setCepNotice("Não foi possível carregar as cidades e os bairros. Tente novamente.");
+    }
   };
 
   const confirmAddress = async () => {
@@ -88,55 +178,55 @@ function AddressFields({ form, initialCities, initialNeighborhoods }: Props) {
       <input type="hidden" {...register("latitude")} />
       <input type="hidden" {...register("longitude")} />
       <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-3">
+        <FormField label="CEP" error={errors.postal_code?.message} hint="Preenche o endereço automaticamente.">
+          <input
+            inputMode="numeric" placeholder=" " autoComplete="off"
+            {...register("postal_code", { onChange: (event) => { invalidateLocation(); void fillFromCep(event.target.value); } })}
+            className={fieldClasses(!!errors.postal_code)}
+          />
+        </FormField>
+        <p role="status" className="self-center text-sm text-gray-600 md:col-span-2">{cepNotice}</p>
         <FormField label="Estado" error={errors.state?.message} alwaysFloat>
           <select
             {...register("state", { onChange: () => {
-              setValue("city_id", "", { shouldValidate: true });
-              setValue("neighborhood_id", "", { shouldValidate: true });
-              invalidateLocation();
+              latestCep.current = "";
+              changeCity(null);
             } })}
             className={fieldClasses(!!errors.state, SELECT_EXTRA)} style={SELECT_ARROW_STYLE}
           >
             <option value="">Selecione...</option>
-            {BRAZILIAN_STATES.map(([uf, name]) => <option key={uf} value={uf}>{name} ({uf})</option>)}
+            {stateOptions.map(([uf, name]) => <option key={uf} value={uf}>{name} ({uf})</option>)}
           </select>
         </FormField>
         <FormField label="Cidade" error={errors.city_id?.message} className="md:col-span-2" alwaysFloat>
-          <SearchCreateSelect
-            id="city-search" value={cityId} options={stateCities} disabled={!state}
-            placeholder={state ? "Busque ou crie uma cidade" : "Selecione o estado primeiro"} createLabel="Cidade"
-            onCreate={(name) => createCity(name, state)}
-            onChange={(id, option) => {
-              setCities((current) => current.some((item) => item.id === option.id) ? current : [...current, option]);
-              setValue("city_id", id, { shouldValidate: true, shouldDirty: true });
-              setValue("neighborhood_id", "", { shouldValidate: true, shouldDirty: true });
-              invalidateLocation();
-            }}
+          <SearchSelect
+            id="city-search" label="Cidade" value={cityId} selected={city ?? undefined} options={cityList.options}
+            loading={cityList.loading} disabled={!state} hasError={!!errors.city_id}
+            placeholder={state ? "Busque a cidade" : "Selecione o estado primeiro"}
+            onChange={(option) => changeCity(option)}
           />
         </FormField>
         <FormField label="Bairro" error={errors.neighborhood_id?.message} className="md:col-span-3" alwaysFloat>
-          <SearchCreateSelect
-            id="neighborhood-search" value={neighborhoodId} options={cityNeighborhoods} disabled={!cityId}
-            placeholder={cityId ? "Busque ou crie um bairro" : "Selecione a cidade primeiro"} createLabel="Bairro"
-            onCreate={(name) => createNeighborhood(name, cityId)}
-            onChange={(id, option) => {
-              setNeighborhoods((current) => current.some((item) => item.id === option.id) ? current : [...current, option]);
-              setValue("neighborhood_id", id, { shouldValidate: true, shouldDirty: true });
-              invalidateLocation();
-            }}
+          <SearchSelect
+            id="neighborhood-search" label="Bairro" value={neighborhoodId} selected={neighborhood ?? undefined} options={neighborhoodList.options}
+            loading={neighborhoodList.loading} disabled={!cityId} hasError={!!errors.neighborhood_id}
+            placeholder={cityId ? "Busque o bairro" : "Selecione a cidade primeiro"}
+            onChange={(option) => { changeNeighborhood(option); invalidateLocation(); }}
           />
         </FormField>
+        {(cityList.failed || neighborhoodList.failed) && (
+          <p role="alert" className="text-sm text-mitram-error md:col-span-3">
+            Não foi possível carregar as opções de endereço. Recarregue a página.
+          </p>
+        )}
         <FormField label="Rua" error={errors.street?.message} className="md:col-span-2">
           <input placeholder=" " {...register("street", { onChange: invalidateLocation })} className={fieldClasses(!!errors.street)} />
         </FormField>
         <FormField label="Número" error={errors.number?.message}>
           <input placeholder=" " {...register("number", { onChange: invalidateLocation })} className={fieldClasses(!!errors.number)} />
         </FormField>
-        <FormField label="Complemento" error={errors.complement?.message} className="md:col-span-2">
+        <FormField label="Complemento" error={errors.complement?.message} className="md:col-span-3">
           <input placeholder=" " {...register("complement", { onChange: invalidateLocation })} className={fieldClasses(!!errors.complement)} />
-        </FormField>
-        <FormField label="CEP" error={errors.postal_code?.message}>
-          <input inputMode="numeric" placeholder=" " {...register("postal_code", { onChange: invalidateLocation })} className={fieldClasses(!!errors.postal_code)} />
         </FormField>
         {/* Só afeta o anúncio nos portais (OLX/ZAP/VivaReal). O site continua
             exibindo o endereço como sempre. */}

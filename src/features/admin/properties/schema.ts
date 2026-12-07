@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { lookupCep } from "@/features/admin/properties/components/address/cep";
+import type { CityOption, NeighborhoodOption } from "@/features/admin/properties/components/address/types";
+import { type FeatureOption, featureIssue } from "@/features/admin/properties/components/features/mutations";
+import type { PropertyTypeOption } from "@/features/admin/properties/queries";
 import { PUBLISH_LIMITS } from "@/features/feed/limits";
 import { type FeedIssueField, isValidPostalCode, publishIssues, virtualTourUrlIssue, youtubeUrlIssue } from "@/features/feed/rules";
 
@@ -74,13 +78,15 @@ export type PropertyFormValues = z.infer<typeof basePropertySchema>;
 
 /**
  * O que o formulário sabe além dos próprios campos e que as regras dos portais
- * precisam: quantas fotos o imóvel tem e o mapeamento de cada tipo de imóvel
- * no OLX e no Imovelweb.
+ * precisam: quantas fotos o imóvel tem, as características escolhidas e as
+ * opções conhecidas de tipo, cidade e bairro.
  */
 export type PropertySchemaContext = {
   imageCount: number;
-  olxTypeById: ReadonlyMap<string, string | null>;
-  imovelwebTypeById: ReadonlyMap<string, number | null>;
+  typeById: ReadonlyMap<string, PropertyTypeOption>;
+  cityById: ReadonlyMap<string, CityOption>;
+  neighborhoodById: ReadonlyMap<string, NeighborhoodOption>;
+  features: readonly FeatureOption[];
 };
 
 /** Regras dos portais que o schema base (ou o bloco acima) já cobre com mensagem própria. */
@@ -103,9 +109,28 @@ const VALIDATED_AT_EVERY_STATUS: ReadonlySet<FeedIssueField> = new Set<FeedIssue
  * dois feeds e um imóvel fora das regras seria descartado em silêncio.
  */
 export function buildPropertySchema(ctx: PropertySchemaContext) {
-  return basePropertySchema.superRefine((data, context) => {
+  return basePropertySchema.superRefine(async (data, context) => {
     const issue = (path: string, message: string) =>
       context.addIssue({ code: "custom", path: [path], message });
+
+    // Catálogo dos portais: vale em qualquer status. Imóveis antigos continuam
+    // no ar com o valor que têm, mas a próxima edição exige uma opção válida.
+    const type = ctx.typeById.get(data.property_type_id);
+    const city = ctx.cityById.get(data.city_id);
+    const neighborhood = ctx.neighborhoodById.get(data.neighborhood_id);
+    if (type && !type.in_catalog) issue("property_type_id", "Este tipo está fora do catálogo dos portais. Escolha outro");
+    if (city && !city.in_catalog) issue("city_id", "Esta cidade está fora do catálogo dos portais. Escolha outra");
+    if (neighborhood && !neighborhood.in_catalog) {
+      issue("neighborhood_id", "Este bairro está fora do catálogo dos portais. Escolha o oficial mais próximo");
+    }
+    if (ctx.features.some((feature) => featureIssue(feature, type?.slug))) {
+      issue("features", "Remova ou substitua as características destacadas");
+    }
+
+    const cep = await lookupCep(data.postal_code);
+    if (cep?.status === "found" && city?.ibge_code && city.ibge_code !== cep.ibge) {
+      issue("postal_code", `Este CEP é de ${cep.city}/${cep.state}, não de ${city.name}`);
+    }
 
     if (data.latitude === null) issue("latitude", "Confirme o endereço no mapa");
     if (data.longitude === null) issue("longitude", "Confirme o endereço no mapa");
@@ -123,8 +148,8 @@ export function buildPropertySchema(ctx: PropertySchemaContext) {
       title: data.title,
       description: data.description,
       purpose: data.purpose,
-      olxPropertyType: ctx.olxTypeById.get(data.property_type_id) ?? null,
-      imovelwebTypeId: ctx.imovelwebTypeById.get(data.property_type_id) ?? null,
+      olxPropertyType: type?.olx_property_type ?? null,
+      imovelwebTypeId: type?.imovelweb_type_id ?? null,
       price: data.price,
       postal_code: data.postal_code,
       hasNeighborhood: !!data.neighborhood_id,

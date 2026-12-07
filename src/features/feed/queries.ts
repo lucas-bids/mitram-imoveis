@@ -36,7 +36,7 @@ export async function getFeedProperties(): Promise<FeedProperty[]> {
       updated_at,
       ${FEED_RULE_FIELDS},
       property_features (features (
-        olx_code, cnm_area_comum, cnm_area_privativa,
+        olx_code, cnm_area_comum, cnm_area_privativa, cnm_tipos,
         feature_imovelweb_codes (imovelweb_type_id, characteristic_id)
       ))
     `)

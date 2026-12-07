@@ -4,6 +4,7 @@ import { PROPERTY_MEDIA_ALL } from "@/features/properties/queries";
 import { notFound } from "next/navigation";
 import { AdminPageHeader } from "@/features/admin/components/AdminPageHeader";
 import { BackLink } from "@/features/admin/components/BackLink";
+import { FEATURE_FIELDS } from "@/features/admin/properties/components/features/mutations";
 import { getPropertyFormLookups } from "@/features/admin/properties/queries";
 
 export default async function EditPropertyPage({ params }: { params: Promise<{ id: string }> }) {
@@ -15,7 +16,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
     .select(`
       *,
       ${PROPERTY_MEDIA_ALL},
-      property_features (features (id, name))
+      property_features (features (${FEATURE_FIELDS}))
     `)
     .eq("id", id)
     .single();
@@ -26,7 +27,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
     notFound();
   }
 
-  const lookups = await getPropertyFormLookups();
+  const lookups = await getPropertyFormLookups(property);
 
   return (
     <div className="pb-12">

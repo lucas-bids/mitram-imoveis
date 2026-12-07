@@ -1,65 +1,27 @@
 import { createClient } from "@/lib/supabase/client";
-import { generateSlug } from "@/features/admin/properties/slug";
 
-export type FeatureOption = { id: string; name: string; slug: string };
+export type FeatureScope = "unit" | "condo";
+
+export type FeatureOption = {
+  id: string;
+  name: string;
+  /** null = característica antiga, de antes do catálogo. */
+  scope: FeatureScope | null;
+  in_catalog: boolean;
+  /** Slugs dos tipos de imóvel em que ela pode ser usada. */
+  property_type_slugs: string[];
+};
+
+export const FEATURE_FIELDS = "id, name, scope, in_catalog, property_type_slugs";
+
+/** Por que a característica não pode ficar no imóvel, ou null se pode. */
+export function featureIssue(feature: FeatureOption, typeSlug: string | undefined): string | null {
+  if (!feature.in_catalog) return "está fora do catálogo dos portais";
+  if (typeSlug && !feature.property_type_slugs.includes(typeSlug)) return "não se aplica a este tipo de imóvel";
+  return null;
+}
 
 const UNIQUE_VIOLATION = "23505";
-
-export async function fetchActiveFeatures(): Promise<FeatureOption[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from("features")
-    .select("id, name, slug")
-    .eq("active", true)
-    .order("name");
-
-  if (error) throw error;
-  return data || [];
-}
-
-// Reuses an existing feature when the slug already matches (case-insensitive names collapse to the same slug),
-// so creating "academia" twice never produces duplicate reusable records.
-export async function createFeature(name: string): Promise<FeatureOption> {
-  const supabase = createClient();
-  const trimmedName = name.trim();
-  const slug = generateSlug(trimmedName);
-
-  const { data: existing } = await supabase
-    .from("features")
-    .select("id, name, slug")
-    .eq("slug", slug)
-    .maybeSingle();
-
-  if (existing) return existing;
-
-  const { data, error } = await supabase
-    .from("features")
-    .insert({ name: trimmedName, slug })
-    .select("id, name, slug")
-    .single();
-
-  if (error) {
-    if (error.code === UNIQUE_VIOLATION) {
-      const { data: raceExisting, error: raceError } = await supabase
-        .from("features")
-        .select("id, name, slug")
-        .eq("slug", slug)
-        .single();
-      if (raceError) throw raceError;
-      return raceExisting;
-    }
-    throw error;
-  }
-
-  return data;
-}
-
-// Permanently deletes the reusable feature; property_features rows cascade via the FK's ON DELETE CASCADE.
-export async function deleteFeatureGlobally(featureId: string): Promise<void> {
-  const supabase = createClient();
-  const { error } = await supabase.from("features").delete().eq("id", featureId);
-  if (error) throw error;
-}
 
 export async function addPropertyFeature(propertyId: string, featureId: string): Promise<void> {
   const supabase = createClient();

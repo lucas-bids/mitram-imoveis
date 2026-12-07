@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { AdminPageHeader } from "@/features/admin/components/AdminPageHeader";
 import { BackLink } from "@/features/admin/components/BackLink";
+import { FEATURE_FIELDS } from "@/features/admin/properties/components/features/mutations";
 import { getPropertyFormLookups } from "@/features/admin/properties/queries";
 import { PUBLISH_LIMITS } from "@/features/feed/limits";
 
@@ -12,7 +13,7 @@ export default async function DuplicatePropertyPage({ params }: { params: Promis
   
   const { data: property, error } = await supabase
     .from("properties")
-    .select("*, property_features (features (id, name))")
+    .select(`*, property_features (features (${FEATURE_FIELDS}))`)
     .eq("id", id)
     .single();
 
@@ -37,7 +38,7 @@ export default async function DuplicatePropertyPage({ params }: { params: Promis
     property_media: [],
   };
 
-  const lookups = await getPropertyFormLookups();
+  const lookups = await getPropertyFormLookups(property);
 
   return (
     <div className="pb-12">

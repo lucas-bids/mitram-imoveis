@@ -89,8 +89,10 @@ Storage buckets: `property-images` and `property-floorplans`, with policies in
 - `profiles.role` ∈ {`admin`, `editor`} (NULL = no access);
   `profiles.deactivated_at` set = deactivated.
 - `public.is_staff()` — active admin **or** editor. Gates every **content**
-  write policy (properties, cities, neighborhoods, features, property types,
-  media, `storage.objects`). Policies are named `"Staff can manage …"`.
+  write policy (properties, property features, media, `storage.objects`).
+  Policies are named `"Staff can manage …"`. Cities, neighborhoods, features and
+  property types are the portal catalog: staff read-only, changed only by SQL
+  (`20261207000000_portal_catalog.sql`; see `feed.md` → "Catalog").
 - `public.is_admin()` — active admin only. Gates `profiles` and the audit log.
   Never gate `profiles` or `user_management_events` with `is_staff()`.
 - `enforce_profile_role_change` blocks non-admin changes to `role` **and**
