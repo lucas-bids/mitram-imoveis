@@ -74,6 +74,8 @@ export type FeedFeature = {
   olx_code: string | null;
   cnm_area_comum: string | null;
   cnm_area_privativa: string | null;
+  /** Tipos do Chaves na Mão que aceitam o item; null = sem restrição conhecida. */
+  cnm_tipos: string[] | null;
   /** O catálogo do Imovelweb é por idTipo: um código por tipo em que existe. */
   feature_imovelweb_codes: { imovelweb_type_id: number; characteristic_id: string }[] | null;
 };

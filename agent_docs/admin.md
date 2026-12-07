@@ -11,8 +11,8 @@ Component that calls `@/lib/supabase/client` and does
 action wrapping it, so **authorization is enforced by RLS admin policies, not
 by a server-action boundary**. Do not assume server-side validation is running:
 anything that must be enforced has to exist as an RLS policy or a DB
-constraint. The same is true of media writes (`media/mutations.ts`) and address
-/ feature writes (`address/mutations.ts`, `features/mutations.ts`).
+constraint. The same is true of media writes (`media/mutations.ts`) and
+property–feature links (`features/mutations.ts`).
 
 `src/features/admin/properties/actions.ts` (`"use server"`) covers **only**
 lifecycle transitions: `movePropertyToTrash`, `restorePropertyFromTrash`,
@@ -25,7 +25,8 @@ a reliable key). If reading paths or removing files fails, it aborts and the
 property stays in the trash. The bucket name is `PROPERTY_IMAGES_BUCKET`
 (`storage.ts`), importable from both server and client code.
 
-`queries.ts` exposes `getPropertyFormLookups()` for the form's select options
+`queries.ts` exposes `getPropertyFormLookups(current)` for the form's options (plus
+the property's own values, even off-catalog)
 and `getPropertyMediaStoragePaths(client, id)` for the permanent delete.
 
 `/admin/imoveis/[id]/duplicar` reuses `PropertyForm` as a create: it clears
@@ -36,10 +37,18 @@ title so the " (Cópia)" suffix fits `PUBLISH_LIMITS.MAX_TITLE`.
 
 `src/features/admin/properties/schema.ts` exports `buildPropertySchema(ctx)`,
 used for **both create and edit**; `PropertyFormValues` is its inferred type.
-`ctx` carries what the rules need beyond the form fields (photo count, each
-property type's `olx_property_type` and `imovelweb_type_id`);
+`ctx` carries what the rules need beyond the form fields (photo count, selected
+features, and the known type / city / neighborhood options);
 `PropertyForm.tsx` feeds it through a ref read by the resolver.
 
+- **Catalog only, at every status.** Type, city, neighborhood and features must
+  be `in_catalog` (see `feed.md` → "Catalog"), and features must apply to the
+  type (`featureIssue`). Off-catalog values on old properties stay live; the next
+  save requires replacing them. Feature errors are issued on the path `features`,
+  which is not a registered field. DB triggers enforce the same on changed values.
+- **CEP**: `address/cep.ts` (ViaCEP) fills the address as the user types, never on
+  load. A CEP from another city (`cities.ibge_code`) blocks saving; a CEP that is
+  unknown, or ViaCEP being down, does not. This makes the schema **async**.
 - **Publishing enforces the portal rules of every feed.** When
   `status === "published"`, `publishIssues` (`src/features/feed/rules.ts`) runs
   the OLX and Imovelweb rules together (one message per field, OLX first): ≥ 5
@@ -80,8 +89,10 @@ informações, preço, características, endereço, descrição, fotos) and driv
 `useSectionNavigation.ts`. Adding a field means touching the schema, the
 section component, and the payload built in `PropertyForm.tsx`.
 
-Address, features and media each own a subdirectory under `components/` with
-their own `mutations.ts`. Address also has `geocode.ts` and `states.ts`.
+Address, features and media each own a subdirectory under `components/`. Cities
+load per state and neighborhoods per city, on demand (`address/locations.ts`) —
+never load the whole catalog. `FeatureSelector` renders once per scope (`unit`,
+`condo`) over shared state.
 
 ## Media & images
 

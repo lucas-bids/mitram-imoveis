@@ -267,31 +267,24 @@ export async function getSimilarProperties(property: { id: string; property_type
   return ((data || []) as unknown) as PropertyListItem[];
 }
 
-export async function getFilterLookups() {
+type LookupOption = { id: string; name: string };
+
+export type FilterLookups = {
+  propertyTypes: LookupOption[];
+  cities: LookupOption[];
+  neighborhoods: (LookupOption & { city_id: string })[];
+  features: LookupOption[];
+};
+
+/**
+ * Opções dos filtros públicos: só as que têm ao menos um imóvel visível. O
+ * catálogo completo tem centenas de bairros sem nenhum imóvel.
+ */
+export async function getFilterLookups(): Promise<FilterLookups> {
   const supabase = createClient();
-  const [
-    { data: propertyTypes, error: propertyTypesError },
-    { data: cities, error: citiesError },
-    { data: neighborhoods, error: neighborhoodsError },
-    { data: features, error: featuresError },
-  ] = await Promise.all([
-    supabase.from("property_types").select("id, name").eq("active", true).order("name"),
-    supabase.from("cities").select("id, name").eq("active", true).order("name"),
-    supabase.from("neighborhoods").select("id, city_id, name").eq("active", true).order("name"),
-    supabase.from("features").select("id, name").eq("active", true).order("name"),
-  ]);
-
-  if (propertyTypesError) logError("properties/getFilterLookups", propertyTypesError, { table: "property_types" });
-  if (citiesError) logError("properties/getFilterLookups", citiesError, { table: "cities" });
-  if (neighborhoodsError) logError("properties/getFilterLookups", neighborhoodsError, { table: "neighborhoods" });
-  if (featuresError) logError("properties/getFilterLookups", featuresError, { table: "features" });
-
-  return {
-    propertyTypes: propertyTypes || [],
-    cities: cities || [],
-    neighborhoods: neighborhoods || [],
-    features: features || [],
-  };
+  const { data, error } = await supabase.rpc("get_public_filter_lookups");
+  if (error) logError("properties/getFilterLookups", error);
+  return (data as FilterLookups | null) ?? { propertyTypes: [], cities: [], neighborhoods: [], features: [] };
 }
 
 export async function getAdminProperties(): Promise<AdminPropertyListItem[]> {

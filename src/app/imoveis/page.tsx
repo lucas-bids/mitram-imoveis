@@ -53,8 +53,10 @@ export default async function ImoveisPage({
 }) {
   const resolvedSearchParams = await searchParams;
 
-  const lookups = await getFilterLookups();
-  const properties = await getPublicProperties(resolvedSearchParams);
+  const [lookups, properties] = await Promise.all([
+    getFilterLookups(),
+    getPublicProperties(resolvedSearchParams),
+  ]);
 
   const isMapView = resolvedSearchParams.view === 'map';
 

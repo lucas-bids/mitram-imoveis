@@ -32,8 +32,7 @@ listings". Chaves na Mão and Imovelweb also return 500 when **no** listing
 qualifies. Admin-side enforcement of the OLX and Imovelweb rules is in
 `admin.md`.
 
-Mappings live in the DB, because portals use closed catalogs and our
-`property_types` / `features` are free-form (migrations
+Mappings live in the DB, because portals use closed catalogs (migrations
 `20260922000000_olx_feed_fields.sql`, `20261202000000_chaves_na_mao_feed_fields.sql`,
 `20261202000001_imovelweb_feed_fields.sql`):
 
@@ -45,6 +44,22 @@ Mappings live in the DB, because portals use closed catalogs and our
 
 A type with no mapping keeps the property out of that feed (and, for OLX and
 Imovelweb, blocks publishing). A feature with no code is just omitted.
+
+## Catalog
+
+The admin only offers rows with `in_catalog = true` in `property_types`, `cities`,
+`neighborhoods` and `features`. Those tables are read-only to the app; they change
+by SQL. Source and generator (no DB access):
+
+- `supabase/catalog/property-types.json`, `features.json` — curated; `schema.sql` —
+  DDL. `scripts/build-portal-catalog.ts` validates every code against the skills'
+  catalogs and writes `20261207000000_portal_catalog.sql` and its copy in
+  `setup-complete.sql`. Don't edit those by hand.
+- A feature needs ≥ 2 portals, per type (`property_type_slugs`); OLX has no
+  per-type list, so it counts for every type. `scope` is `unit` or `condo`, so only
+  one of `cnm_area_*` is filled. `cnm_tipos` limits it in the Chaves na Mão feed.
+- `scripts/build-portal-catalog.ts --locations` writes `locations-*.sql` from the
+  Imovelweb `localidades-<uf>.json` files.
 
 ## Chaves na Mão
 

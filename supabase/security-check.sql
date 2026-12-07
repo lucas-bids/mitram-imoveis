@@ -162,6 +162,21 @@ open_write_policy_checks AS (
   WHERE schemaname = 'public'
 ),
 
+-- 5b. Catálogo dos portais: as tabelas de apoio só mudam por SQL. Uma policy de
+--     escrita aqui, mesmo com is_staff(), reabre o cadastro livre de bairro e
+--     característica (ver 20261207000000_portal_catalog.sql).
+catalog_write_policy_checks AS (
+  SELECT
+    'policy'::text,
+    'catálogo dos portais: somente leitura'::text,
+    CASE WHEN count(*) = 0 THEN 'OK' ELSE 'GRAVÁVEL' END::text,
+    coalesce(string_agg(tablename || '.' || policyname || ' [' || cmd || ']', ' | '), '(nenhuma)')::text
+  FROM pg_policies
+  WHERE schemaname = 'public'
+    AND tablename IN ('property_types', 'cities', 'neighborhoods', 'features', 'feature_imovelweb_codes')
+    AND cmd <> 'SELECT'
+),
+
 -- 6. Mesma regra nos buckets. Leitura é pública de propósito; escrita não.
 storage_write_policy_checks AS (
   SELECT
@@ -293,6 +308,8 @@ trigger_checks AS (
   FROM (VALUES
     ('enforce_profile_role_change', 'public.profiles'),
     ('enforce_last_admin', 'public.profiles'),
+    ('enforce_property_catalog', 'public.properties'),
+    ('enforce_property_feature_catalog', 'public.property_features'),
     ('enforce_audit_append_only', 'public.user_management_events'),
     ('on_auth_user_created', 'auth.users')
   ) AS t(tgname, rel)
@@ -329,6 +346,8 @@ function_checks AS (
       'current_profile_role',
       'prevent_profile_role_escalation',
       'protect_last_admin',
+      'enforce_property_catalog',
+      'enforce_property_feature_catalog',
       'admin_update_profile',
       'admin_revoke_sessions',
       'my_access',
@@ -431,6 +450,7 @@ FROM (
   UNION ALL SELECT * FROM profile_policy_checks
   UNION ALL SELECT * FROM profile_selfupdate_checks
   UNION ALL SELECT * FROM open_write_policy_checks
+  UNION ALL SELECT * FROM catalog_write_policy_checks
   UNION ALL SELECT * FROM storage_write_policy_checks
   UNION ALL SELECT * FROM grant_checks
   UNION ALL SELECT * FROM trigger_checks
