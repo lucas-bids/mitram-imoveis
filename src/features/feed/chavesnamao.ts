@@ -132,6 +132,7 @@ function areaItems(property: FeedProperty, tipo: string): { comum: string[]; pri
   for (const entry of property.property_features ?? []) {
     const feature = entry.features;
     if (!feature) continue;
+    if (feature.cnm_tipos && !feature.cnm_tipos.includes(tipo)) continue;
     const { cnm_area_comum: inComum, cnm_area_privativa: inPrivativa } = feature;
 
     if (inComum && inPrivativa) {
@@ -144,7 +145,14 @@ function areaItems(property: FeedProperty, tipo: string): { comum: string[]; pri
     }
   }
 
-  return { comum: Array.from(comum), privativa: Array.from(privativa) };
+  // O portal não aceita piscina nas duas áreas: a do imóvel prevalece.
+  const isPool = (item: string) => /piscina/i.test(item);
+  const hasPrivatePool = Array.from(privativa).some(isPool);
+
+  return {
+    comum: Array.from(comum).filter((item) => !hasPrivatePool || !isPool(item)),
+    privativa: Array.from(privativa),
+  };
 }
 
 function itemsBlock(items: string[]): string {

@@ -130,5 +130,9 @@ IMOVELWEB_CLIENT_ID=... IMOVELWEB_CLIENT_SECRET=... \
   `.env.local`.
 - `--cidades` define de quais cidades do PR baixar bairros. O default é
   Curitiba e o núcleo da RMC.
+- `--ufs PR,SC,SP` baixa os bairros de todos os municípios dessas UFs para
+  `localidades-<uf>.json` (só localidades; retomável). Depois rode
+  `npx tsx scripts/build-portal-catalog.ts --locations` e aplique os
+  `supabase/catalog/locations-*.sql` gerados.
 - Após atualizar, rode o validador contra um feed real e revise o diff de
   `data/` (IDs que sumiram quebram o mapeamento).

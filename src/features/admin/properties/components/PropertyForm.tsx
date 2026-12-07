@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useForm, type Resolver } from "react-hook-form";
+import { useCallback, useState, useEffect, useRef } from "react";
+import { useForm, useWatch, type FieldErrors, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PropertyFormValues, PropertySchemaContext, buildPropertySchema } from "@/features/admin/properties/schema";
-import type { PropertyTypeOption } from "@/features/admin/properties/queries";
+import type { PropertyFormLookups } from "@/features/admin/properties/queries";
 import { generateSlug } from "@/features/admin/properties/slug";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
@@ -24,24 +24,19 @@ import { useSectionNavigation } from "@/features/admin/properties/components/for
 import { FormSection } from "@/features/admin/properties/components/form/FormSection";
 import { FORM_SECTIONS } from "@/features/admin/properties/components/form/sections";
 
-import { FeatureSelector, SelectedFeature } from "@/features/admin/properties/components/features/FeatureSelector";
+import { FeatureSelector } from "@/features/admin/properties/components/features/FeatureSelector";
 import { FeatureOption, addPropertyFeatures } from "@/features/admin/properties/components/features/mutations";
+import type { CityOption, NeighborhoodOption } from "@/features/admin/properties/components/address/types";
 import { AddressSection } from "@/features/admin/properties/components/address/AddressSection";
-import { CityOption, NeighborhoodOption } from "@/features/admin/properties/components/address/types";
 
 interface PropertyFormProps {
   initialData?: Partial<PropertyFormValues> & {
     id?: string;
     property_media?: PropertyMedia[];
-    property_features?: { features: SelectedFeature }[];
+    property_features?: { features: FeatureOption }[];
   };
   isEdit?: boolean;
-  lookups?: {
-    propertyTypes: PropertyTypeOption[];
-    cities: CityOption[];
-    neighborhoods: NeighborhoodOption[];
-    features: FeatureOption[];
-  };
+  lookups: PropertyFormLookups;
 }
 
 const autoResizeTextarea = (element: HTMLTextAreaElement) => {
@@ -57,9 +52,9 @@ const FIELD_NUMBER =
 
 export default function PropertyForm({ initialData, isEdit = false, lookups }: PropertyFormProps) {
   const [loading, setLoading] = useState(false);
-  const [types] = useState<PropertyTypeOption[]>(lookups?.propertyTypes || []);
+  const types = lookups.propertyTypes;
   const [media, setMedia] = useState<PropertyMedia[]>(initialData?.property_media || []);
-  const [selectedFeatures, setSelectedFeatures] = useState<SelectedFeature[]>(
+  const [selectedFeatures, setSelectedFeatures] = useState<FeatureOption[]>(
     (initialData?.property_features || []).map((pf) => pf.features),
   );
   const [pendingPropertyId, setPendingPropertyId] = useState<string | null>(null);
@@ -75,16 +70,25 @@ export default function PropertyForm({ initialData, isEdit = false, lookups }: P
   const router = useRouter();
   const supabase = createClient();
 
-  const inferredState = initialData?.state || lookups?.cities.find((city) => city.id === initialData?.city_id)?.state;
+  const inferredState = initialData?.state || lookups.city?.state;
   // As regras de publicação dependem de estado fora do formulário (fotos, tipo
   // em cada portal). O resolver lê o ref a cada validação, então sempre vê o
   // valor atual.
   const schemaContext = useRef<PropertySchemaContext>({
     imageCount: media.length,
-    olxTypeById: new Map(types.map((type) => [type.id, type.olx_property_type])),
-    imovelwebTypeById: new Map(types.map((type) => [type.id, type.imovelweb_type_id])),
+    typeById: new Map(types.map((type) => [type.id, type])),
+    cityById: new Map(),
+    neighborhoodById: new Map(),
+    features: selectedFeatures,
   });
   schemaContext.current.imageCount = media.length;
+  schemaContext.current.features = selectedFeatures;
+
+  /** O AddressSection informa a cidade e o bairro escolhidos, para o schema poder conferi-los. */
+  const handleLocationChange = useCallback((city: CityOption | null, neighborhood: NeighborhoodOption | null) => {
+    schemaContext.current.cityById = new Map(city ? [[city.id, city]] : []);
+    schemaContext.current.neighborhoodById = new Map(neighborhood ? [[neighborhood.id, neighborhood]] : []);
+  }, []);
 
   const form = useForm<PropertyFormValues>({
     resolver: (values, context, options) => {
@@ -109,6 +113,16 @@ export default function PropertyForm({ initialData, isEdit = false, lookups }: P
     handleSubmit,
     formState: { errors },
   } = form;
+
+  const propertyTypeId = useWatch({ control: form.control, name: "property_type_id" });
+  const typeSlug = types.find((type) => type.id === propertyTypeId)?.slug;
+
+  // As características não são um campo registrado: o schema aponta o problema
+  // em `features`, e aqui só rolamos até ele (o detalhe já está na seção).
+  const onInvalid = (invalid: FieldErrors<PropertyFormValues>) => {
+    const keys = Object.keys(invalid);
+    if (keys.length === 1 && keys[0] === "features") scrollToSection("caracteristicas");
+  };
 
   const { ref: registerDescriptionRef, ...descriptionField } = register("description");
   const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
@@ -230,7 +244,7 @@ export default function PropertyForm({ initialData, isEdit = false, lookups }: P
       </nav>
 
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(onSubmit, onInvalid)}
         className="rounded-lg bg-white"
       >
         <FormSection
@@ -272,7 +286,7 @@ export default function PropertyForm({ initialData, isEdit = false, lookups }: P
                 style={SELECT_ARROW_STYLE}
               >
                 <option value="">Selecione...</option>
-                {types.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                {types.map(t => <option key={t.id} value={t.id}>{t.in_catalog ? t.name : `${t.name} (fora do catálogo)`}</option>)}
               </select>
             </FormField>
             <FormField label="Status" error={errors.status?.message} alwaysFloat>
@@ -444,15 +458,35 @@ export default function PropertyForm({ initialData, isEdit = false, lookups }: P
 
           <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
             <FeatureSelector
+              scope="unit"
+              label="Características do imóvel"
+              placeholder="Busque, ex: churrasqueira"
               propertyId={initialData?.id}
-              allFeatures={lookups?.features || []}
+              typeSlug={typeSlug}
+              allFeatures={lookups.features}
+              selected={selectedFeatures}
+              onSelectedChange={setSelectedFeatures}
+            />
+            <FeatureSelector
+              scope="condo"
+              label="Características do condomínio"
+              placeholder="Busque, ex: academia"
+              propertyId={initialData?.id}
+              typeSlug={typeSlug}
+              allFeatures={lookups.features}
               selected={selectedFeatures}
               onSelectedChange={setSelectedFeatures}
             />
           </div>
         </FormSection>
 
-        <AddressSection form={form} initialCities={lookups?.cities || []} initialNeighborhoods={lookups?.neighborhoods || []} />
+        <AddressSection
+          form={form}
+          states={lookups.states}
+          initialCity={lookups.city}
+          initialNeighborhood={lookups.neighborhood}
+          onLocationChange={handleLocationChange}
+        />
 
         <FormSection
           id="descricao"
