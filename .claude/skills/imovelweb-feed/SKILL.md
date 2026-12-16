@@ -64,8 +64,9 @@ Snapshots JSON da API sandbox (cada um com `_ambiente` e `_geradoEm`):
 `tipos-propriedade.json`, `caracteristicas.json` (por `idTipo`),
 `operacoes.json`, `moedas.json`, `planos-publicacao.json`,
 `mapa-visibilidade.json`, `provedores-tour360.json`,
-`informacao-campos.json` e `localidades-pr.json` (cidades do PR e bairros de
-Curitiba + RMC). Os grandes (`caracteristicas`, `localidades-pr`) devem ser
+`informacao-campos.json` e `localidades-pr.json`, `-sc.json`, `-sp.json`
+(cidades e bairros de todos os municípios da UF). Os grandes (`caracteristicas`,
+`localidades-*`) devem ser
 consultados com `jq`/`grep`, sem carregar inteiros.
 
 ## Scripts

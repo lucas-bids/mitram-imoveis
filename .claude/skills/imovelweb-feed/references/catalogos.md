@@ -30,9 +30,9 @@ dados em planilha**: "precisa acessar a API e coletar os dados por lá".
 | `mapa-visibilidade.json` | `/v1/mapa/visibilidad` | `NO`, `EXACTO`, `APROXIMADO` |
 | `provedores-tour360.json` | `/v1/multimedia/proveedores` | provedores de tour 360 e prefixo de URL |
 | `informacao-campos.json` | `/v1/informacion/aviso/{campo}` | limites/obrigatoriedade dos campos de 1º nível (nomes do modelo da API, em espanhol) |
-| `localidades-pr.json` | `/v1/ubicaciones` + `/{id}` | `estados` (nível B), `cidades` do PR (1032, nível C) e `bairrosPorCidade` (nível D) de Curitiba e núcleo da RMC |
+| `localidades-pr.json`, `-sc.json`, `-sp.json` | `/v1/ubicaciones` + `/{id}` | `estados` (nível B), `cidades` da UF (nível C) e `bairrosPorCidade` (nível D) de todos os municípios do IBGE da UF (PR 399, SC 295, SP 645; 2026-12-16). Sem bairros no sandbox: Presidente Castello Branco/SC e Florínea/SP |
 
-`caracteristicas.json` e `localidades-pr.json` são grandes: consulte com
+`caracteristicas.json` e `localidades-*.json` são grandes: consulte com
 `jq`/`grep` em vez de ler inteiros.
 
 ## Tipos e subtipos (sandbox, 2026-12-02)
